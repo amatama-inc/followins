@@ -42,7 +42,7 @@ export default function Header({ showNav = true, currentUsername = null, onSwitc
   };
 
   return (
-    <header className="flex items-center justify-between p-4 md:px-4 lg:px-12 bg-white sticky top-0 z-50 border-b border-zinc-200 h-20 shadow-sm transition-colors duration-300">
+    <header className="flex items-center justify-between p-4 md:px-4 lg:px-[100px] bg-white sticky top-0 z-50 border-b border-zinc-200 h-20 shadow-sm transition-colors duration-300">
       <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 cursor-pointer group min-w-0 shrink-0" onClick={scrollToTop}>
         <img src="/logo.png" alt="Followins Logo" className="w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 object-contain shrink-0" />
         <span className="font-bold text-lg sm:text-fluid-h3 tracking-tight text-zinc-900 truncate">

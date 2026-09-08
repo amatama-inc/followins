@@ -64,7 +64,7 @@ export default function PrivacySection() {
 
   return (
     <section ref={sectionRef} className="w-full py-8 md:py-20 relative z-10">
-      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-[150px]">
+      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-[100px]">
         <div className="flex flex-col lg:flex-row items-stretch bg-white border border-zinc-200 rounded-3xl overflow-hidden shadow-sm relative">
 
           <div className="w-full lg:w-1/2 p-8 md:p-12 border-b lg:border-b-0 lg:border-r border-zinc-200 relative z-10">
