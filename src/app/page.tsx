@@ -739,7 +739,7 @@ export default function Home() {
 
         {/* Floating Action Buttons (Global) */}
         {status === 'idle' && (
-          <div className="fixed bottom-20 md:bottom-32 right-6 lg:right-12 z-[90] print:hidden flex flex-col gap-4 items-center">
+          <div className="fixed bottom-20 md:bottom-32 right-4 lg:right-6 z-[90] print:hidden flex flex-col gap-4 items-center">
             
             {/* Tombol Donasi (Kopi) */}
             <a 

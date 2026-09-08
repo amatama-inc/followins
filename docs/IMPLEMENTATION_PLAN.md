@@ -44,17 +44,23 @@ Rencana eksekusi langkah demi langkah untuk membangun Minimum Viable Product (MV
 - [x] **Infrastruktur Monetisasi Pasif:** Implementasi komponen `DummyAd.tsx` (*Mockup* UI) untuk menyimulasikan tata letak (*layouting*) Iklan Google AdSense/Affiliate pada posisi strategis: *Sticky Banner* di bawah layar, *In-Feed* (setiap 5 baris di tabel CRM), *Interstitial* di layar *Loading/Extracting*, dan *Sidebar* di Desktop.
 - [x] **AdBlock Detector:** Implementasi komponen cerdas `AdBlockDetector.tsx` menggunakan teknik injeksi umpan DOM (*bait*) untuk mendeteksi keberadaan AdBlocker dan memunculkan *pop-up* persuasif donasi kopi/trakteer secara dinamis.
 
-## Tahap 5: Standar Produksi (Keamanan, SEO & Support)
-- [x] **Error Handling:** Tambahkan logika pengecekan ekstensi file (harus `.zip`) dan batas maksimal ukuran (100MB) pada `ZipUploader.tsx`.
-- [x] **Legal & Support:** Buat komponen `Footer.tsx` dan halaman statis terpisah (`/terms`, `/privacy`) untuk *Privacy Policy*, *Terms of Service*, dan bantuan WhatsApp.
-- [x] **Bilingual (i18n):** Siapkan dukungan dua bahasa (Indonesia/Inggris) untuk menjangkau pengguna global (`LanguageContext.tsx`).
-- [x] **Dark Mode:** Terapkan dukungan tema Gelap/Terang via `ThemeContext.tsx`.
-- [x] **Dukungan Bantuan:** Buat komponen `EmailSupportLink.tsx` terpusat untuk halaman Footer dan halaman Legal.
-- [x] **Eksport Laporan PDF:** Mengintegrasikan `@react-pdf/renderer` untuk meng-generate dokumen analitik siap cetak secara *Client-Side*.
-- [x] **Multi-Account Reset:** Tambahkan fungsi bersihkan *cache* untuk memungkinkan pengguna mengecek akun lain tanpa *reload* (diimplementasikan via `resetApp`).
-- [x] **Analytics & Tracking:** Mengintegrasikan `@vercel/analytics` dan `@vercel/speed-insights` di `layout.tsx` untuk memantau metrik lalu lintas (*traffic*) dan performa *Core Web Vitals* pengunjung secara *real-time* di lingkungan produksi.
-- [x] **Server-Side Rate Limiting:** Implementasi file `middleware.ts` menggunakan *Cloudflare KV* untuk memblokir IP yang melakukan *spamming* (batas 60 *request* per menit), melindungi arsitektur aplikasi dari serangan DDoS ringan pada skala *Edge*.
-- [x] **Anti-Bot (Cloudflare Turnstile):** Implementasi tantangan keamanan tanpa friksi (*CAPTCHA modern*) di dalam `ZipUploader.tsx` dan validasi *Server Action* rahasia, memastikan hanya lalu lintas manusia asli yang diizinkan untuk mengunggah dan memproses dokumen.
+## Tahap 5: Standar Produksi, Keamanan, Distribusi & Monetisasi (MVP)
+- [x] **Error Handling:** Logika pengecekan ekstensi `.zip` dan batas ukuran 100MB pada `ZipUploader.tsx`.
+- [x] **Legal & Support:** Komponen `Footer.tsx` dan halaman statis (`/terms`, `/privacy`).
+- [x] **Bilingual (i18n):** Dukungan bahasa Indonesia/Inggris (`LanguageContext.tsx`).
+- [x] **Dark Mode:** Dukungan tema Gelap/Terang via `ThemeContext.tsx`.
+- [x] **Dukungan Bantuan (In-App Support):** Komponen `ContactSupportModal` untuk mengirim email langsung dari web via Resend.
+- [x] **Eksport Laporan PDF Profesional (White-label):** Integrasi `@react-pdf/renderer` untuk mencetak PDF *Client-Side*.
+- [x] **Multi-Account Reset:** Fungsi bersihkan *cache* untuk beralih akun tanpa *reload*.
+- [x] **Analytics & Tracking:** Integrasi `@vercel/analytics` dan `@vercel/speed-insights`.
+- [x] **Server-Side Rate Limiting (Cloudflare KV):** Memblokir IP *spammer* (maks 60 *request*/menit).
+- [x] **Anti-Bot (Cloudflare Turnstile):** Tantangan keamanan *CAPTCHA* transparan di `ZipUploader.tsx`.
+- [x] **Sistem Monetisasi 2 Pilihan & UI Pricing:** Membangun *Pricing Section* (Premium vs Premium+) dan *Paywall Modal*, mendukung model bisnis langganan dan "Jual Putus".
+- [x] **Otomatisasi CI/CD & QA:** Pemindaian keamanan (Gitleaks) dan pengujian E2E (Playwright) di GitHub Actions.
+- [x] **Distribusi Multi-Platform:** Dukungan PWA & Aplikasi Mobile Android Native via Capacitor.
+- [x] **Optimasi Konversi & SEO:** Meta OG Tags, Sitemap dinamis, dan robots.txt.
+- [ ] **Isolasi Komputasi JSZip (Web Worker):** Memindahkan proses ekstraksi file raksasa (JSZip) ke latar belakang (*background thread*) untuk mencegah *browser freezing* pada perangkat *mobile*.
+- [ ] **Kriptografi API Lisensi Premium:** Menerapkan sistem pertukaran Kunci Dekripsi (*Decryption Key*) via Cloudflare KV untuk mencegah pembobolan premium (*bypassing*) menggunakan `Inspect Element` (Anti-F12).
 
 ## Tahap 6: Peta Jalan Masa Depan (Future Roadmap - Backlog)
 *(Sinkronisasi dari PRD Bagian 4: Fitur ditunda untuk iterasi pasca-MVP)*
@@ -64,21 +70,19 @@ Rencana eksekusi langkah demi langkah untuk membangun Minimum Viable Product (MV
 - [ ] "Super Fans" Leaderboard.
 
 **Monetisasi & Bisnis:**
-- [ ] Integrasi Payment Gateway Otomatis (Midtrans/Xendit).
-- [x] **Sistem Premium Bertingkat (Multi-Tier Paywall) & Komponen UI *Pricing Section*:** Menampilkan perbandingan fitur antara Paket "Premium" (Buka Paywall 1 Akun, Iklan Aktif) vs Paket "Premium+" (Kode Lisensi, Lintas-Akun, 100% Ad-Free).
-- [ ] Sistem Kode Lisensi Premium Lintas-Akun (License Key) dengan limitasi per-perangkat (Device Limit) via Cloudflare KV.
-- [ ] Ekspor Laporan PDF Profesional B2B (White-label Logo).
-- [ ] Model Bisnis "Jual Putus" (One-Time Audit).
+- [ ] Integrasi Payment Gateway Otomatis (QRIS Midtrans/Xendit).
 
 **Infrastruktur & Keamanan:**
-- [ ] Strategi Deployment Ganda (Vercel untuk evaluasi/staging, Cloudflare Pages untuk *Production*).
-- [ ] Domain Bootstrapping: Peluncuran awal menggunakan domain murah (`.my.id`), disusul migrasi SEO-friendly ke `followins.app` saat aplikasi mulai menghasilkan pendapatan.
-- [ ] Pengaturan Email Khusus: Konfigurasi Cloudflare Email Routing untuk penerimaan pesan (Gratis) atau integrasi Zoho Mail untuk pengiriman email bisnis penuh (mis: `hello@followins.app`).
-- [x] Otomatisasi CI/CD & GitHub Actions (Pemindaian Secrets & Build).
-- [x] Pengujian Keamanan & Kualitas (QA E2E via Playwright/Cypress).
+- [ ] Otomatisasi Pemasaran Email (Mailing List).
+- [ ] Domain Bootstrapping & Migrasi SEO.
 
-**Distribusi & Aksesibilitas:**
-- [x] Aplikasi Mobile (Android Native via Capacitor/React Native) dengan integrasi API langsung ke domain utama.
-- [x] PWA Support & Local Push Notifications (Pengingat Otomatis).
-- [x] Optimasi SEO & Open Graph (OG Tags).
-- [x] Sistem Tiket & Formulir Kontak dalam Aplikasi (In-App Support).
+**Fitur Lanjutan (Inkubasi Baru):**
+- [ ] Fitur "Followins Wrapped" (Generator gambar vertikal untuk IG Story).
+- [ ] Sistem Referal / Kode Undangan (Terintegrasi Cloudflare KV).
+- [ ] Deteksi Dini & Pencegahan Serangan "Zip Bomb" (Auto-Abort batas RAM).
+- [ ] *True Offline Mode* (Penyimpanan statis penuh di *Cache* Service Worker PWA).
+- [ ] Fitur "Time-Machine" (Komparasi Historis via IndexedDB).
+- [ ] Gamifikasi Skor Akun (Sistem *Scoring Engine*).
+- [ ] Arsitektur Parser Modular untuk Multi-Platform (TikTok/X).
+- [ ] *Secure Share Link* (Dekripsi *Dashboard* via *URL Hash* Base64).
+- [ ] *Smart Auto-Reminder* (PWA Local Push via *Service Worker*).
