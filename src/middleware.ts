@@ -8,9 +8,7 @@ interface KVNamespace {
 }
 
 export async function middleware(request: NextRequest) {
-  // Bindings in Cloudflare are usually attached to process.env or globalThis
-  // We cast it to any first to bypass strict TS checks for global environment
-  const env = process.env as any;
+  const env = process.env as unknown as { RATE_LIMIT_KV?: KVNamespace };
   const KV: KVNamespace | undefined = env.RATE_LIMIT_KV;
 
   // Jika tidak ada KV (misal saat run dev di lokal tanpa wrangler), abaikan rate limit
