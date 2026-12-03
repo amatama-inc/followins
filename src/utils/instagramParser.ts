@@ -1,6 +1,20 @@
 import JSZip from 'jszip';
 import { obfuscate } from './crypto';
 
+export type ZipParseErrorCode = 'INVALID_FORMAT_HTML' | 'ZIP_BOMB_DETECTED' | 'CORRUPT_ZIP';
+
+export class ZipParseError extends Error {
+  readonly code: ZipParseErrorCode;
+
+  constructor(code: ZipParseErrorCode, message: string) {
+    super(message);
+    this.name = 'ZipParseError';
+    this.code = code;
+  }
+}
+
+export const MAX_UNCOMPRESSED_BYTES = 500 * 1024 * 1024; // 500 MB Anti-Zip Bomb guard
+
 export interface ParseResult {
   unfollowers: string[];
   fans: string[];
@@ -20,34 +34,36 @@ export interface ParseResult {
 }
 
 // Extract usernames and timestamps robustly from variable Instagram JSON structures
-const extractUsersWithTime = (data: any): { username: string, timestamp: number }[] => {
+const extractUsersWithTime = (data: unknown): { username: string, timestamp: number }[] => {
   const users: { username: string, timestamp: number }[] = [];
-  
-  const traverse = (obj: any) => {
+
+  const traverse = (obj: unknown) => {
     if (obj == null) return;
     if (Array.isArray(obj)) {
       obj.forEach(traverse);
     } else if (typeof obj === 'object') {
-      if (Array.isArray(obj.string_list_data)) {
-        const title = obj.title || "";
-        obj.string_list_data.forEach((item: any) => {
-          let val = item?.value || "";
-          
+      const record = obj as Record<string, unknown>;
+      if (Array.isArray(record.string_list_data)) {
+        const title = typeof record.title === 'string' ? record.title : "";
+        record.string_list_data.forEach((rawItem: unknown) => {
+          const item = (rawItem && typeof rawItem === 'object') ? rawItem as Record<string, unknown> : {};
+          let val = typeof item.value === 'string' ? item.value : "";
+
           if (!val && title) {
             val = title;
-          } else if (!val && item?.href) {
+          } else if (!val && typeof item.href === 'string') {
             val = item.href.replace(/\/$/, '').split('/').pop() || "";
           }
-          
+
           if (val && typeof val === 'string') {
             users.push({
               username: val.toLowerCase().trim(),
-              timestamp: item.timestamp || 0
+              timestamp: typeof item.timestamp === 'number' ? item.timestamp : 0
             });
           }
         });
       }
-      Object.values(obj).forEach(traverse);
+      Object.values(record).forEach(traverse);
     }
   };
 
@@ -55,9 +71,54 @@ const extractUsersWithTime = (data: any): { username: string, timestamp: number 
   return users;
 };
 
-export const parseInstagramZip = async (file: File): Promise<ParseResult> => {
+const getEntryUncompressedSize = (entry: JSZip.JSZipObject): number => {
+  const internal = entry as unknown as { _data?: { uncompressedSize?: number } };
+  const size = internal._data?.uncompressedSize;
+  return typeof size === 'number' && Number.isFinite(size) && size > 0 ? size : 0;
+};
+
+export const parseInstagramZip = async (
+  file: File | ArrayBuffer | Uint8Array,
+  fileNameHint?: string
+): Promise<ParseResult> => {
   const zip = new JSZip();
-  const loadedZip = await zip.loadAsync(file);
+  let loadedZip: JSZip;
+  try {
+    loadedZip = await zip.loadAsync(file);
+  } catch {
+    throw new ZipParseError('CORRUPT_ZIP', 'Unable to open ZIP archive. File may be corrupted.');
+  }
+
+  // Pre-scan entries for Anti-Zip Bomb guard & HTML-vs-JSON detection
+  let declaredTotalBytes = 0;
+  let hasJsonConnectionFiles = false;
+  let hasHtmlConnectionFiles = false;
+
+  loadedZip.forEach((relativePath, fileData) => {
+    if (fileData.dir) return;
+    declaredTotalBytes += getEntryUncompressedSize(fileData);
+    const lowerPath = relativePath.toLowerCase();
+    const baseName = lowerPath.split('/').pop() || lowerPath.split('\\').pop() || '';
+    if (baseName.match(/^followers(_\d+)?\.json$/) || baseName.match(/^following\.json$/)) {
+      hasJsonConnectionFiles = true;
+    } else if (baseName.match(/^followers(_\d+)?\.html?$/) || baseName.match(/^following\.html?$/)) {
+      hasHtmlConnectionFiles = true;
+    }
+  });
+
+  if (declaredTotalBytes > MAX_UNCOMPRESSED_BYTES) {
+    throw new ZipParseError(
+      'ZIP_BOMB_DETECTED',
+      `Uncompressed archive size exceeds maximum safe limit (${MAX_UNCOMPRESSED_BYTES / (1024 * 1024)} MB).`
+    );
+  }
+
+  if (!hasJsonConnectionFiles && hasHtmlConnectionFiles) {
+    throw new ZipParseError(
+      'INVALID_FORMAT_HTML',
+      'Instagram HTML export detected. Please download your archive in JSON format.'
+    );
+  }
 
   const followersSet = new Set<string>();
   const followingSet = new Set<string>();
@@ -65,15 +126,27 @@ export const parseInstagramZip = async (file: File): Promise<ParseResult> => {
   const followingList: { username: string, timestamp: number }[] = [];
   const pendingRequestsList: { username: string, timestamp: number }[] = [];
   let ownerUsername = "";
+  let extractedTotalBytes = 0;
+
+  const readSafeString = async (fileData: JSZip.JSZipObject): Promise<string> => {
+    const content = await fileData.async('string');
+    extractedTotalBytes += content.length;
+    if (extractedTotalBytes > MAX_UNCOMPRESSED_BYTES) {
+      throw new ZipParseError(
+        'ZIP_BOMB_DETECTED',
+        `Uncompressed content exceeds maximum safe limit (${MAX_UNCOMPRESSED_BYTES / (1024 * 1024)} MB).`
+      );
+    }
+    return content;
+  };
 
   const processFile = async (relativePath: string, fileData: JSZip.JSZipObject) => {
     const lowerPath = relativePath.toLowerCase();
     const fileName = lowerPath.split('/').pop() || lowerPath.split('\\').pop() || '';
-    
-    // Gunakan Regex ketat untuk memastikan kita hanya mengambil followers_*.json dan following.json
-    // Ini akan menolak file seperti "following_hashtags.json" atau "recent_follow_requests.json"
+
+    // Strict Regex: only followers_*.json and following.json
     if (fileName.match(/^followers(_\d+)?\.json$/)) {
-      const content = await fileData.async('string');
+      const content = await readSafeString(fileData);
       try {
         const json = JSON.parse(content);
         extractUsersWithTime(json).forEach(u => {
@@ -81,10 +154,11 @@ export const parseInstagramZip = async (file: File): Promise<ParseResult> => {
           followersList.push(u);
         });
       } catch (e) {
+        if (e instanceof ZipParseError) throw e;
         console.error("Error parsing follower json", e);
       }
     } else if (fileName.match(/^following\.json$/)) {
-      const content = await fileData.async('string');
+      const content = await readSafeString(fileData);
       try {
         const json = JSON.parse(content);
         extractUsersWithTime(json).forEach(u => {
@@ -92,11 +166,12 @@ export const parseInstagramZip = async (file: File): Promise<ParseResult> => {
           followingList.push(u);
         });
       } catch (e) {
+        if (e instanceof ZipParseError) throw e;
         console.error("Error parsing following json", e);
       }
     } else if (fileName === 'personal_information.json' || fileName === 'profile_information.json' || fileName === 'account_information.json') {
       try {
-        const content = await fileData.async('string');
+        const content = await readSafeString(fileData);
         const match1 = content.match(/"Username"\s*:\s*\{[^}]*"value"\s*:\s*"([^"]+)"/i);
         const match2 = content.match(/"username"\s*:\s*"([^"]+)"/i);
         if (match1 && match1[1]) {
@@ -105,16 +180,18 @@ export const parseInstagramZip = async (file: File): Promise<ParseResult> => {
           ownerUsername = match2[1];
         }
       } catch (e) {
+        if (e instanceof ZipParseError) throw e;
         console.error("Error parsing profile info", e);
       }
     } else if (fileName.match(/^(pending|recent)_follow_requests\.json$/)) {
       try {
-        const content = await fileData.async('string');
+        const content = await readSafeString(fileData);
         const json = JSON.parse(content);
         extractUsersWithTime(json).forEach(u => {
           pendingRequestsList.push(u);
         });
       } catch (e) {
+        if (e instanceof ZipParseError) throw e;
         console.error("Error parsing pending follow requests", e);
       }
     }
@@ -134,7 +211,7 @@ export const parseInstagramZip = async (file: File): Promise<ParseResult> => {
   const mutuals = Array.from(followingSet).filter(u => followersSet.has(u));
 
   const monthlyData: Record<string, { followers: number, following: number }> = {};
-  
+
   const processList = (list: { username: string, timestamp: number }[], type: 'followers' | 'following') => {
     list.forEach(item => {
       if (!item.timestamp) return;
@@ -160,7 +237,7 @@ export const parseInstagramZip = async (file: File): Promise<ParseResult> => {
 
   // 1. Cohort Data (Fans vs Mutuals vs Unfollowers by Year)
   const cohortMap: Record<string, { fans: number, mutuals: number, unfollowers: number }> = {};
-  
+
   followersList.forEach(f => {
     if (!f.timestamp) return;
     const year = new Date(f.timestamp * 1000).getFullYear().toString();
@@ -175,7 +252,6 @@ export const parseInstagramZip = async (file: File): Promise<ParseResult> => {
   followingList.forEach(f => {
     if (!f.timestamp) return;
     if (!followersSet.has(f.username)) {
-      // Ini berarti unfollower (kita follow, dia tidak)
       const year = new Date(f.timestamp * 1000).getFullYear().toString();
       if (!cohortMap[year]) cohortMap[year] = { fans: 0, mutuals: 0, unfollowers: 0 };
       cohortMap[year].unfollowers++;
@@ -202,9 +278,9 @@ export const parseInstagramZip = async (file: File): Promise<ParseResult> => {
     const followedMeAt = followerTimeMap.get(username) || 0;
     const iFollowedAt = followingTimeMap.get(username) || 0;
     if (followedMeAt === 0 || iFollowedAt === 0) return;
-    
+
     const diff = iFollowedAt - followedMeAt;
-    if (Math.abs(diff) <= 86400) { // Within 24 hours
+    if (Math.abs(diff) <= 86400) {
       sameDay++;
     } else if (iFollowedAt < followedMeAt) {
       youFirst++;
@@ -214,7 +290,7 @@ export const parseInstagramZip = async (file: File): Promise<ParseResult> => {
   });
   const mutualStats = { youFirst, themFirst, sameDay };
 
-  // 3. Seasonality (Bulan paling ramai)
+  // 3. Seasonality
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const seasonalityMap: Record<string, number> = {};
   months.forEach(m => seasonalityMap[m] = 0);
@@ -228,15 +304,13 @@ export const parseInstagramZip = async (file: File): Promise<ParseResult> => {
     followers: seasonalityMap[month]
   }));
 
-  // Jika tidak ditemukan di dalam JSON (misal pengguna hanya mengunduh data followers secara parsial)
-  // Coba ekstrak dari nama file ZIP yang biasanya berformat "instagram-username-tahun-bulan-tanggal..."
-  if (!ownerUsername && file.name) {
-    const match = file.name.match(/^instagram-([^-]+)-/i);
+  const resolvedName = fileNameHint || (file instanceof File ? file.name : '');
+  if (!ownerUsername && resolvedName) {
+    const match = resolvedName.match(/^instagram-([^-]+)-/i);
     if (match && match[1]) {
       ownerUsername = match[1];
     } else {
-      // Format lain terkadang username_tanggal.zip
-      const altMatch = file.name.match(/^([a-zA-Z0-9_.]+)_20[0-9]{2}/);
+      const altMatch = resolvedName.match(/^([a-zA-Z0-9_.]+)_20[0-9]{2}/);
       if (altMatch && altMatch[1]) {
         ownerUsername = altMatch[1];
       }

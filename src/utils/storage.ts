@@ -1,3 +1,5 @@
+import { saveUserLabelsToDB } from './indexedDB';
+
 export interface HistoryRecord {
   date: string;
   unfollowers: number;
@@ -6,47 +8,62 @@ export interface HistoryRecord {
   timestamp: number;
 }
 
+const safeGetItem = (key: string): string | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const safeSetItem = (key: string, value: string): boolean => {
+  if (typeof window === 'undefined') return false;
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export const saveHistory = (record: Omit<HistoryRecord, 'date' | 'timestamp'>): HistoryRecord[] => {
   if (typeof window === 'undefined') return [];
-  
+
   const now = new Date();
-  const dateStr = now.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' }); // ex: "Nov 23"
-  
+  const dateStr = now.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' });
+
   const newRecord: HistoryRecord = {
     ...record,
     date: dateStr,
-    timestamp: now.getTime()
+    timestamp: now.getTime(),
   };
 
-  const existingStr = localStorage.getItem('followins_history');
+  const existingStr = safeGetItem('followins_history');
   let history: HistoryRecord[] = [];
-  
+
   if (existingStr) {
     try {
       history = JSON.parse(existingStr);
-    } catch (e) {
+    } catch {
       history = [];
     }
   }
 
-  // Update record if same month, otherwise append
-  const existingIndex = history.findIndex(h => h.date === dateStr);
+  const existingIndex = history.findIndex((h) => h.date === dateStr);
   if (existingIndex >= 0) {
     history[existingIndex] = newRecord;
   } else {
     history.push(newRecord);
   }
 
-  // Keep only the last 6 entries (6 months)
   if (history.length > 6) {
     history = history.slice(history.length - 6);
   }
 
-  localStorage.setItem('followins_history', JSON.stringify(history));
+  safeSetItem('followins_history', JSON.stringify(history));
   return history;
 };
-
-
 
 export interface LastScanData {
   timestamp: number;
@@ -55,24 +72,29 @@ export interface LastScanData {
   mutuals: string[];
 }
 
-export const saveLastScanData = (username: string, unfollowers: string[], fans: string[], mutuals: string[]) => {
+export const saveLastScanData = (
+  username: string,
+  unfollowers: string[],
+  fans: string[],
+  mutuals: string[]
+) => {
   if (typeof window === 'undefined' || !username) return;
   const data: LastScanData = {
     timestamp: Date.now(),
     unfollowers,
     fans,
-    mutuals
+    mutuals,
   };
-  localStorage.setItem(`followins_scan_${username}`, JSON.stringify(data));
+  safeSetItem(`followins_scan_${username}`, JSON.stringify(data));
 };
 
 export const getLastScanData = (username: string): LastScanData | null => {
   if (typeof window === 'undefined' || !username) return null;
-  const existingStr = localStorage.getItem(`followins_scan_${username}`);
+  const existingStr = safeGetItem(`followins_scan_${username}`);
   if (existingStr) {
     try {
       return JSON.parse(existingStr);
-    } catch (e) {
+    } catch {
       return null;
     }
   }
@@ -81,11 +103,11 @@ export const getLastScanData = (username: string): LastScanData | null => {
 
 export const getUserLabels = (ownerUsername: string): Record<string, string> => {
   if (typeof window === 'undefined' || !ownerUsername) return {};
-  const existingStr = localStorage.getItem(`followins_labels_${ownerUsername}`);
+  const existingStr = safeGetItem(`followins_labels_${ownerUsername}`);
   if (existingStr) {
     try {
       return JSON.parse(existingStr);
-    } catch (e) {
+    } catch {
       return {};
     }
   }
@@ -95,57 +117,54 @@ export const getUserLabels = (ownerUsername: string): Record<string, string> => 
 export const saveUserLabel = (ownerUsername: string, targetUser: string, label: string) => {
   if (typeof window === 'undefined' || !ownerUsername || !targetUser) return;
   const labels = getUserLabels(ownerUsername);
-  
+
   if (label.trim() === '') {
     delete labels[targetUser];
   } else {
     labels[targetUser] = label.trim();
   }
-  
-  localStorage.setItem(`followins_labels_${ownerUsername}`, JSON.stringify(labels));
+
+  safeSetItem(`followins_labels_${ownerUsername}`, JSON.stringify(labels));
+  // Sync into FollowinsDB v2 (IndexedDB) for large-scale durability
+  void saveUserLabelsToDB(ownerUsername, labels);
 };
 
 export const getUnlockedAccounts = (): string[] => {
   if (typeof window === 'undefined') return [];
   try {
-    const data = localStorage.getItem('followins_unlocked_accounts');
+    const data = safeGetItem('followins_unlocked_accounts');
     return data ? JSON.parse(data) : [];
-  } catch (e) {
+  } catch {
     return [];
   }
 };
 
 export const addUnlockedAccount = (username: string) => {
   if (typeof window === 'undefined') return;
-  try {
-    const accounts = getUnlockedAccounts();
-    if (!accounts.includes(username)) {
-      accounts.push(username);
-      localStorage.setItem('followins_unlocked_accounts', JSON.stringify(accounts));
-    }
-  } catch (e) {
-    console.error(e);
+  const accounts = getUnlockedAccounts();
+  if (!accounts.includes(username)) {
+    accounts.push(username);
+    safeSetItem('followins_unlocked_accounts', JSON.stringify(accounts));
   }
 };
 
 export const hasPremiumPlusLicense = (): boolean => {
   if (typeof window === 'undefined') return false;
-  try {
-    const data = localStorage.getItem('followins_premium_plus');
-    return !!data;
-  } catch (e) {
-    return false;
-  }
+  const data = safeGetItem('followins_premium_plus');
+  return !!data;
 };
 
 export const activatePremiumPlus = () => {
   if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem('followins_premium_plus', 'true');
-    // Also trigger custom event to immediately hide ads across the app without refresh
-    window.dispatchEvent(new Event('premium_plus_activated'));
-  } catch (e) {
-    console.error(e);
-  }
+  safeSetItem('followins_premium_plus', 'true');
+  window.dispatchEvent(new Event('premium_plus_activated'));
 };
 
+export const setLastActiveUsername = (username: string) => {
+  if (!username) return;
+  safeSetItem('followins_last_active_username', username);
+};
+
+export const getLastActiveUsername = (): string | null => {
+  return safeGetItem('followins_last_active_username');
+};
