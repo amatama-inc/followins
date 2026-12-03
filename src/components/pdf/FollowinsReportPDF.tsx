@@ -174,8 +174,8 @@ interface FollowinsReportPDFProps {
   language?: 'en' | 'id';
 }
 
-const chunkArray = (arr: any[], size: number) => {
-  const result = [];
+const chunkArray = <T,>(arr: T[], size: number): T[][] => {
+  const result: T[][] = [];
   for (let i = 0; i < arr.length; i += size) {
     result.push(arr.slice(i, i + size));
   }
@@ -285,18 +285,18 @@ export const FollowinsReportPDF: React.FC<FollowinsReportPDFProps> = ({ data, li
     bestMonthObj = [...data.seasonalityData].sort((a, b) => b.followers - a.followers)[0];
   }
 
-  const groupedTimeline = (data.timeline || []).reduce((acc: Record<string, any[]>, t: any) => {
+  const groupedTimeline = (data.timeline || []).reduce((acc: Record<string, { date: string; followers: number; following: number; monthName: string }[]>, item) => {
     try {
-      const [year, month] = t.date.split('-');
+      const [year, month] = item.date.split('-');
       if (!acc[year]) acc[year] = [];
       const dateObj = new Date(parseInt(year), parseInt(month) - 1);
       acc[year].push({ 
-        ...t, 
+        ...item, 
         monthName: dateObj.toLocaleDateString(language === 'id' ? 'id-ID' : 'en-US', { month: 'long' }) 
       });
-    } catch (e) {
+    } catch {
       if (!acc['Unknown']) acc['Unknown'] = [];
-      acc['Unknown'].push({ ...t, monthName: t.date });
+      acc['Unknown'].push({ ...item, monthName: item.date });
     }
     return acc;
   }, {});
@@ -402,7 +402,7 @@ export const FollowinsReportPDF: React.FC<FollowinsReportPDFProps> = ({ data, li
                  {data.pendingRequests?.length || 0}
                </Text>
                <Text style={{ fontSize: 10, color: '#71717a', textAlign: 'center', marginTop: 4 }}>
-                  Accounts hasn&apos;t accepted your request
+                  {t.hasNotAccepted}
                 </Text>
             </View>
           </View>
@@ -451,7 +451,7 @@ export const FollowinsReportPDF: React.FC<FollowinsReportPDFProps> = ({ data, li
                   <View style={{...styles.tableRow, backgroundColor: '#fafafa'}}>
                     <View style={{...styles.tableCol, width: '100%', borderRightWidth: 0, padding: 6}}>
                       <Text style={{...styles.tableCell, fontFamily: 'Helvetica-Bold', color: '#18181b', textAlign: 'left'}}>
-                        Tahun {year}
+                        {t.yearText(year)}
                       </Text>
                     </View>
                   </View>

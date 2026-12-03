@@ -3,16 +3,18 @@
 import { useState, useMemo, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useTheme } from '@/contexts/ThemeContext';
 import ChartContainer from './ChartContainer';
+import CustomSelect from '../ui/CustomSelect';
+import { BarChart3 } from 'lucide-react';
 
 interface GrowthChartProps {
   data: { date: string, followers: number, following: number }[];
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-
 export default function GrowthChart({ data }: GrowthChartProps) {
   const { t, language } = useLanguage();
+  const { isDark } = useTheme();
   const MONTHS = t('months') as unknown as string[];
   const [viewMode, setViewMode] = useState<'monthly' | 'yearly' | 'custom'>('monthly');
   const [selectedYear, setSelectedYear] = useState<string>('');
@@ -43,6 +45,7 @@ export default function GrowthChart({ data }: GrowthChartProps) {
   // Set tahun default ke tahun terbaru saat komponen dimuat
   useEffect(() => {
     if (availableYears.length > 0 && !selectedYear) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedYear(availableYears[0]);
     }
     if (data && data.length > 0 && !customStart && !customEnd) {
@@ -54,7 +57,7 @@ export default function GrowthChart({ data }: GrowthChartProps) {
   // Proses data berdasarkan mode yang dipilih
   const chartData = useMemo(() => {
     if (!data || data.length === 0) {
-      return [{ displayDate: t('growthNoData') }];
+      return [];
     }
 
     if (viewMode === 'yearly') {
@@ -124,15 +127,16 @@ export default function GrowthChart({ data }: GrowthChartProps) {
       controls={
         <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto mt-3 sm:mt-0 items-start sm:items-center">
           {viewMode === 'monthly' && availableYears.length > 0 && (
-            <select 
+            <CustomSelect
               value={selectedYear}
-              onChange={(e) => setSelectedYear(e.target.value)}
-              className="w-full sm:w-auto bg-zinc-50 border border-zinc-200 text-zinc-900 font-medium text-sm rounded-xl focus:ring-2 focus:ring-blue-500/50 block p-2.5 outline-none cursor-pointer [&>option]:bg-white [&>option]:text-zinc-900"
-            >
-              {availableYears.map(year => (
-                <option key={year} value={year}>{t('growthYear')} {year}</option>
-              ))}
-            </select>
+              onChange={(val) => setSelectedYear(val)}
+              ariaLabel={language === 'en' ? 'Select year' : 'Pilih tahun'}
+              className="w-full sm:w-auto sm:min-w-[145px]"
+              options={availableYears.map((year) => ({
+                value: year,
+                label: `${t('growthYear')} ${year}`,
+              }))}
+            />
           )}
 
           {viewMode === 'custom' && (
@@ -141,38 +145,46 @@ export default function GrowthChart({ data }: GrowthChartProps) {
                 type="month" 
                 value={customStart}
                 onChange={(e) => setCustomStart(e.target.value)}
-                className="w-full sm:w-auto bg-zinc-50 border border-zinc-200 text-zinc-900 font-medium text-sm rounded-xl focus:ring-2 focus:ring-blue-500/50 block p-2 outline-none"
+                aria-label={language === 'en' ? 'Start month' : 'Bulan mulai'}
+                className="w-full sm:w-auto bg-zinc-50 border border-zinc-200 text-zinc-900 font-medium text-sm rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 block p-2"
               />
-              <span className="text-zinc-400 font-medium hidden min-[450px]:block shrink-0">-</span>
+              <span className="text-zinc-400 font-medium hidden min-[450px]:block shrink-0" aria-hidden="true">-</span>
               <input 
                 type="month" 
                 value={customEnd}
                 onChange={(e) => setCustomEnd(e.target.value)}
-                className="w-full sm:w-auto bg-zinc-50 border border-zinc-200 text-zinc-900 font-medium text-sm rounded-xl focus:ring-2 focus:ring-blue-500/50 block p-2 outline-none"
+                aria-label={language === 'en' ? 'End month' : 'Bulan selesai'}
+                className="w-full sm:w-auto bg-zinc-50 border border-zinc-200 text-zinc-900 font-medium text-sm rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 block p-2"
               />
             </div>
           )}
 
           <div className="flex w-full sm:w-auto bg-zinc-100 rounded-xl p-1 border border-zinc-200 hide-scrollbar overflow-x-auto">
             <button 
+              type="button"
+              aria-pressed={viewMode === 'monthly'}
               onClick={() => setViewMode('monthly')}
-              className={`flex-1 sm:flex-none px-2 min-[375px]:px-4 py-2 text-xs min-[375px]:text-sm font-medium rounded-lg transition-all whitespace-nowrap ${
+              className={`flex-1 sm:flex-none px-2 min-[375px]:px-4 py-2 text-xs min-[375px]:text-sm font-medium rounded-lg transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                 viewMode === 'monthly' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200' : 'text-zinc-500 hover:text-zinc-700'
               }`}
             >
               {t('growthPerMonth')}
             </button>
             <button 
+              type="button"
+              aria-pressed={viewMode === 'yearly'}
               onClick={() => setViewMode('yearly')}
-              className={`flex-1 sm:flex-none px-2 min-[375px]:px-4 py-2 text-xs min-[375px]:text-sm font-medium rounded-lg transition-all whitespace-nowrap ${
+              className={`flex-1 sm:flex-none px-2 min-[375px]:px-4 py-2 text-xs min-[375px]:text-sm font-medium rounded-lg transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                 viewMode === 'yearly' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200' : 'text-zinc-500 hover:text-zinc-700'
               }`}
             >
               {t('growthPerYear')}
             </button>
             <button 
+              type="button"
+              aria-pressed={viewMode === 'custom'}
               onClick={() => setViewMode('custom')}
-              className={`flex-1 sm:flex-none px-2 min-[375px]:px-4 py-2 text-xs min-[375px]:text-sm font-medium rounded-lg transition-all whitespace-nowrap ${
+              className={`flex-1 sm:flex-none px-2 min-[375px]:px-4 py-2 text-xs min-[375px]:text-sm font-medium rounded-lg transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                 viewMode === 'custom' ? 'bg-white text-zinc-900 shadow-sm border border-zinc-200' : 'text-zinc-500 hover:text-zinc-700'
               }`}
             >
@@ -183,16 +195,25 @@ export default function GrowthChart({ data }: GrowthChartProps) {
       }
     >
       <div className="h-72 md:h-96 w-full relative z-10 flex items-center justify-center">
+        {chartData.length === 0 ? (
+          <div className="flex flex-col items-center justify-center text-center p-6 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50 w-full h-full">
+            <BarChart3 className="w-10 h-10 text-zinc-400 mb-3" aria-hidden="true" />
+            <p className="text-sm font-medium text-zinc-700">{t('growthNoData')}</p>
+            <p className="text-xs text-zinc-500 mt-1">
+              {language === 'en' ? 'Try selecting another time range or year.' : 'Coba pilih rentang waktu atau tahun lainnya.'}
+            </p>
+          </div>
+        ) : (
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 20, right: 10, left: -20, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e4e4e7" />
-            <XAxis dataKey="displayDate" axisLine={false} tickLine={false} tick={{fill: '#71717a', fontSize: 12, fontFamily: 'monospace'}} dy={10} />
-            <YAxis axisLine={false} tickLine={false} tick={{fill: '#71717a', fontSize: 12, fontFamily: 'monospace'}} />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#27272a' : '#e4e2da'} />
+            <XAxis dataKey="displayDate" axisLine={false} tickLine={false} tick={{fill: isDark ? '#a1a1aa' : '#63625d', fontSize: 12, fontFamily: 'monospace'}} dy={10} />
+            <YAxis axisLine={false} tickLine={false} tick={{fill: isDark ? '#a1a1aa' : '#63625d', fontSize: 12, fontFamily: 'monospace'}} />
             <Tooltip 
-              cursor={{fill: '#f4f4f5'}}
-              contentStyle={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e4e4e7', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', fontFamily: 'monospace' }}
-              labelStyle={{ fontWeight: 'bold', color: '#18181b', marginBottom: '8px' }}
-              itemStyle={{ color: '#52525b' }}
+              cursor={{fill: isDark ? '#27272a' : '#edece6'}}
+              contentStyle={{ backgroundColor: isDark ? '#18181b' : '#fbfaf7', borderRadius: '12px', border: `1px solid ${isDark ? '#3f3f46' : '#e4e2da'}`, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.15)', fontFamily: 'monospace' }}
+              labelStyle={{ fontWeight: 'bold', color: isDark ? '#f4f4f5' : '#1f1f23', marginBottom: '8px' }}
+              itemStyle={{ color: isDark ? '#d4d4d8' : '#575652' }}
             />
             
             {/* Followers Baru (Bawah saat mobile atau kustom, Kiri saat laptop mode lain) */}
@@ -218,6 +239,7 @@ export default function GrowthChart({ data }: GrowthChartProps) {
             />
           </BarChart>
         </ResponsiveContainer>
+        )}
       </div>
 
       {/* Custom Responsive Legend */}

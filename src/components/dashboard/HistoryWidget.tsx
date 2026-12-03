@@ -20,10 +20,13 @@ export default function HistoryWidget({ onRestore }: HistoryWidgetProps) {
         if (parsed && parsed.length > 0) {
           // Get the most recent one
           // eslint-disable-next-line react-hooks/set-state-in-effect
-          setHistory(parsed[0]);
+          setHistory(parsed[parsed.length - 1]);
         }
       }
-      if (localStorage.getItem('followins_latest_session')) {
+      if (
+        localStorage.getItem('followins_latest_session') ||
+        localStorage.getItem('followins_last_active_username')
+      ) {
         setHasSession(true);
       }
     } catch (e) {
