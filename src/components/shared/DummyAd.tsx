@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useTheme } from '../../contexts/ThemeContext';
+import { isAdsEnabled } from '@/utils/featureFlags';
 
 type AdVariant = 'sticky' | 'in-feed' | 'interstitial' | 'sidebar';
 
@@ -24,6 +25,8 @@ export default function DummyAd({ variant, className = '' }: DummyAdProps) {
   }, []);
 
   if (hasPremiumPlus) return null;
+
+  const adMode = isAdsEnabled() ? 'live' : 'placeholder';
   
   // Tampilan mockup estetis yang menyesuaikan dengan Dark/Light Mode
   const bgClass = isDark 
@@ -45,7 +48,7 @@ export default function DummyAd({ variant, className = '' }: DummyAdProps) {
       : 'w-full max-w-[320px] h-[100px] md:max-w-[728px] md:h-[90px] lg:max-w-[468px] xl:max-w-[600px]';
 
     return (
-      <div className={wrapperClass}>
+      <div className={wrapperClass} data-ad-mode={adMode}>
         {/* Kotak Iklan Kiri (Tampil di semua ukuran) */}
         <div 
           className={`${adClassBase} pointer-events-auto flex-shrink-0 ${
@@ -90,6 +93,7 @@ export default function DummyAd({ variant, className = '' }: DummyAdProps) {
     <div 
       className={`flex flex-col items-center justify-center border-2 border-dashed ${bgClass} overflow-hidden ${sizeClasses} ${className}`}
       aria-label="Advertisement Placeholder"
+      data-ad-mode={adMode}
     >
       <span className="text-[10px] font-bold uppercase tracking-widest opacity-50 mb-1">
         Advertisement

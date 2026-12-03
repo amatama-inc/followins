@@ -8,7 +8,7 @@ const config: CapacitorConfig = {
     // This points directly to the main domain to integrate the Next.js app in the mobile webview.
     // Replace with the actual production URL, e.g., 'https://followins.app'
     url: 'https://followins.my.id',
-    cleartext: true
+    cleartext: false
   }
 };
 

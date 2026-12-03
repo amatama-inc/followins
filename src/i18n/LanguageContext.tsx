@@ -6,7 +6,7 @@ import { dictionaries, Language, DictionaryKey } from "./dictionaries";
 interface LanguageContextType {
   language: Language;
   toggleLanguage: () => void;
-  t: (key: DictionaryKey) => any;
+  t: <K extends DictionaryKey>(key: K) => (typeof dictionaries)["id"][K];
   formatCompactNumber: (num: number) => string;
 }
 
@@ -19,6 +19,7 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
     // Check local storage for saved language preference on mount
     const savedLang = localStorage.getItem("app-language") as Language;
     if (savedLang && (savedLang === "id" || savedLang === "en")) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLanguage(savedLang);
     }
   }, []);
@@ -29,8 +30,8 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
     localStorage.setItem("app-language", newLang);
   };
 
-  const t = (key: DictionaryKey) => {
-    return dictionaries[language][key] || key;
+  const t = <K extends DictionaryKey>(key: K): (typeof dictionaries)["id"][K] => {
+    return (dictionaries[language][key] || key) as (typeof dictionaries)["id"][K];
   };
 
   const formatCompactNumber = (num: number) => {

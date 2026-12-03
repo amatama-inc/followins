@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useCallback } from 'react';
-import { UploadCloud, Loader2 } from 'lucide-react';
+import { useState, useCallback, useRef } from 'react';
+import { UploadCloud, Loader2, AlertCircle, X } from 'lucide-react';
 import fpPromise from '@fingerprintjs/fingerprintjs';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { Turnstile } from '@marsidev/react-turnstile';
+import { useToast } from '@/contexts/ToastContext';
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { verifyTurnstileToken } from '@/app/actions/verifyTurnstile';
 
 interface ZipUploaderProps {
@@ -13,64 +14,127 @@ interface ZipUploaderProps {
 
 export default function ZipUploader({ onFileSelect }: ZipUploaderProps) {
   const { t, language } = useLanguage();
+  const { showToast } = useToast();
   const [isDragging, setIsDragging] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [isVerifyingTurnstile, setIsVerifyingTurnstile] = useState(false);
+  const [inlineError, setInlineError] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileInstance | null>(null);
 
-  const checkLimit = async (): Promise<boolean> => {
+  const reportError = useCallback((msg: string) => {
+    setInlineError(msg);
+    showToast(msg, 'error');
+  }, [showToast]);
+
+  const checkLimit = useCallback(async (): Promise<boolean> => {
     try {
       setIsChecking(true);
       const fp = await fpPromise.load();
       const result = await fp.get();
       const visitorId = result.visitorId;
-      
-      // Obfuscate the storage key so it's not obvious
+
       const storageKey = btoa(`f_limit_${visitorId}`);
       const stored = localStorage.getItem(storageKey);
-      
+
       const currentMonth = new Date().getMonth();
       let data = { count: 0, month: currentMonth };
-      
+
       if (stored) {
         try {
-          // simple XOR decryption just to hide it from casual inspection
           const decoded = atob(stored);
           let unxored = "";
-          for(let i=0; i<decoded.length; i++) unxored += String.fromCharCode(decoded.charCodeAt(i) ^ 42);
+          for (let i = 0; i < decoded.length; i++) {
+            unxored += String.fromCharCode(decoded.charCodeAt(i) ^ 42);
+          }
           const parsed = JSON.parse(unxored);
-          
+
           if (parsed.month === currentMonth) {
             data = parsed;
           }
-        } catch(_) {}
+        } catch {
+          // Ignore malformed quota record
+        }
       }
-      
+
       if (data.count >= 20) {
         setIsChecking(false);
-        alert(
+        reportError(
           language === 'en'
             ? "You have reached the limit of 20 uploads per month for this device."
             : "Anda telah mencapai batas maksimal 20 kali upload per bulan untuk perangkat ini."
         );
         return false;
       }
-      
+
       data.count += 1;
-      // Re-encode
       const jsonStr = JSON.stringify(data);
       let xored = "";
-      for(let i=0; i<jsonStr.length; i++) xored += String.fromCharCode(jsonStr.charCodeAt(i) ^ 42);
-      localStorage.setItem(storageKey, btoa(xored));
-      
+      for (let i = 0; i < jsonStr.length; i++) {
+        xored += String.fromCharCode(jsonStr.charCodeAt(i) ^ 42);
+      }
+      try {
+        localStorage.setItem(storageKey, btoa(xored));
+      } catch {
+        // Ignore quota error for counter
+      }
+
       setIsChecking(false);
       return true;
-    } catch(e) {
+    } catch (e) {
       console.error(e);
       setIsChecking(false);
       return true; // Fail open if fingerprint fails
     }
-  };
+  }, [language, reportError]);
+
+  const processSelectedFile = useCallback(async (file: File) => {
+    setInlineError(null);
+
+    if (!turnstileToken) {
+      reportError(
+        language === 'en'
+          ? "Please complete the CAPTCHA verification first."
+          : "Harap selesaikan verifikasi CAPTCHA terlebih dahulu."
+      );
+      return;
+    }
+
+    if (file.size > 100 * 1024 * 1024) {
+      reportError(
+        language === 'en'
+          ? "File is too large. Maximum size is 100MB."
+          : "Ukuran file terlalu besar. Maksimal 100MB."
+      );
+      return;
+    }
+
+    if (!file.name.toLowerCase().endsWith('.zip')) {
+      reportError(String(t('uploadError')));
+      return;
+    }
+
+    setIsVerifyingTurnstile(true);
+    const turnstileResult = await verifyTurnstileToken(turnstileToken);
+    setIsVerifyingTurnstile(false);
+
+    if (!turnstileResult.success) {
+      // Auto-reset Turnstile so user can verify again without refreshing the page
+      setTurnstileToken(null);
+      turnstileRef.current?.reset();
+      reportError(
+        language === 'en'
+          ? "CAPTCHA verification failed. Please complete the refreshed CAPTCHA and try again."
+          : "Verifikasi CAPTCHA gagal. Silakan selesaikan CAPTCHA yang diperbarui lalu coba lagi."
+      );
+      return;
+    }
+
+    const allowed = await checkLimit();
+    if (allowed) {
+      onFileSelect(file);
+    }
+  }, [turnstileToken, language, t, reportError, checkLimit, onFileSelect]);
 
   const handleDrag = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -87,79 +151,23 @@ export default function ZipUploader({ onFileSelect }: ZipUploaderProps) {
     e.stopPropagation();
     setIsDragging(false);
 
-    if (!turnstileToken) {
-      alert(language === 'en' ? "Please complete the CAPTCHA first." : "Harap selesaikan CAPTCHA terlebih dahulu.");
-      return;
-    }
-
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const file = e.dataTransfer.files[0];
-      if (file.size > 100 * 1024 * 1024) { // 100MB limit
-        alert(language === 'en' ? "File is too large. Maximum size is 100MB." : "Ukuran file terlalu besar. Maksimal 100MB.");
-        return;
-      }
-      if (file.name.endsWith('.zip')) {
-        setIsVerifyingTurnstile(true);
-        const turnstileResult = await verifyTurnstileToken(turnstileToken);
-        setIsVerifyingTurnstile(false);
-        
-        if (!turnstileResult.success) {
-          alert(language === 'en' ? "CAPTCHA verification failed. Please refresh the page." : "Verifikasi CAPTCHA gagal. Silakan muat ulang halaman.");
-          return;
-        }
-
-        const allowed = await checkLimit();
-        if (allowed) {
-          onFileSelect(file);
-        }
-      } else {
-        alert(t('uploadError'));
-      }
+      await processSelectedFile(e.dataTransfer.files[0]);
     }
-  }, [onFileSelect, turnstileToken, language, t]);
+  }, [processSelectedFile]);
 
   const handleChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
-
-    if (!turnstileToken) {
-      alert(language === 'en' ? "Please complete the CAPTCHA first." : "Harap selesaikan CAPTCHA terlebih dahulu.");
-      e.target.value = '';
-      return;
-    }
-
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
-      if (file.size > 100 * 1024 * 1024) { // 100MB limit
-        alert(language === 'en' ? "File is too large. Maximum size is 100MB." : "Ukuran file terlalu besar. Maksimal 100MB.");
-        e.target.value = '';
-        return;
-      }
-      if (file.name.endsWith('.zip')) {
-        setIsVerifyingTurnstile(true);
-        const turnstileResult = await verifyTurnstileToken(turnstileToken);
-        setIsVerifyingTurnstile(false);
-
-        if (!turnstileResult.success) {
-          alert(language === 'en' ? "CAPTCHA verification failed. Please refresh the page." : "Verifikasi CAPTCHA gagal. Silakan muat ulang halaman.");
-          e.target.value = '';
-          return;
-        }
-
-        const allowed = await checkLimit();
-        if (allowed) {
-          onFileSelect(file);
-        }
-        // Reset input so the same file can be selected again
-        e.target.value = '';
-      } else {
-        alert(t('uploadError'));
-      }
+      await processSelectedFile(file);
     }
+    e.target.value = '';
   };
 
   return (
     <div className={`relative w-full max-w-xl mx-auto rounded-xl border text-center transition-all duration-300 overflow-hidden font-mono bg-zinc-950 shadow-2xl ${isDragging ? 'border-emerald-500/50 shadow-[0_0_30px_rgba(16,185,129,0.15)]' : 'border-zinc-800 hover:border-emerald-500/30 hover:shadow-[0_0_20px_rgba(16,185,129,0.05)]'}`}>
-      
+
       {/* Terminal Header */}
       <div className="flex items-center px-4 py-3 bg-zinc-900 border-b border-zinc-800 relative z-20">
         <div className="flex gap-2">
@@ -186,12 +194,13 @@ export default function ZipUploader({ onFileSelect }: ZipUploaderProps) {
           type="file"
           accept=".zip"
           onChange={handleChange}
+          aria-label={language === 'en' ? 'Upload Instagram ZIP file' : 'Unggah file ZIP Instagram'}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
         />
-        
+
         <div className="flex flex-col items-center gap-6 relative z-20 pointer-events-none">
           <div className={`p-4 rounded-xl transition-all duration-300 border ${isDragging ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50 scale-110' : 'bg-emerald-500/5 border-emerald-500/20 text-emerald-500/80'}`}>
-            {isChecking ? (
+            {isChecking || isVerifyingTurnstile ? (
               <Loader2 size={32} strokeWidth={1.5} className="animate-spin text-emerald-500" />
             ) : (
               <UploadCloud size={32} strokeWidth={1.5} />
@@ -206,16 +215,40 @@ export default function ZipUploader({ onFileSelect }: ZipUploaderProps) {
                 </>
               )}
             </p>
-            <p className="text-zinc-500 font-light max-w-md mx-auto leading-relaxed text-fluid-sm">
+            <p className="text-zinc-400 font-light max-w-md mx-auto leading-relaxed text-fluid-sm">
               {isChecking || isVerifyingTurnstile ? '' : t('uploadDesc')}
             </p>
           </div>
-          
-          {/* Turnstile Widget - Harus pointer-events-auto agar bisa diklik jika ada interaksi */}
+
+          {inlineError && (
+            <div
+              role="alert"
+              className="pointer-events-auto w-full max-w-md flex items-start gap-2.5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-sans text-left"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <span className="flex-1 leading-relaxed">{inlineError}</span>
+              <button
+                type="button"
+                onClick={() => setInlineError(null)}
+                aria-label={language === 'en' ? 'Dismiss error' : 'Tutup pesan error'}
+                className="p-0.5 rounded hover:bg-rose-500/20 transition-colors shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          {/* Turnstile Widget */}
           <div className={`mt-2 flex justify-center pointer-events-auto ${turnstileToken ? 'hidden' : ''}`} onClick={(e) => e.stopPropagation()}>
             <Turnstile
-              siteKey="0x4AAAAAAEaSQ1s_octgwSi7"
-              onSuccess={(token) => setTurnstileToken(token)}
+              ref={turnstileRef}
+              siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "0x4AAAAAAEaSQ1s_octgwSi7"}
+              onSuccess={(token) => {
+                setTurnstileToken(token);
+                setInlineError(null);
+              }}
+              onExpire={() => setTurnstileToken(null)}
               options={{ theme: 'dark' }}
             />
           </div>

@@ -183,7 +183,7 @@ export const dictionaries = {
     q7: "Saya sudah mengunggah file ZIP-nya, tapi kenapa ada peringatan error atau data tidak ditemukan?",
     a7: "Pastikan saat meminta data dari Instagram, Anda memilih format JSON (bukan HTML). Selain itu, pastikan file yang Anda unggah masih dalam bentuk aslinya (berakhiran .zip), Anda tidak perlu mengekstrak atau meng-unzip atau mengganti nama file tersebut terlebih dahulu.",
     q8: "Apakah saya bisa menggunakan aplikasi ini di HP (Smartphone)?",
-    a8: "Ya, tentu saja bisa! Anda dapat langsung mengunggah file ZIP melalui HP Anda. Namun, untuk pengalaman terbaik—terutama saat melihat grafik dan daftar yang berisi ribuan nama—kami merekomendasikan Anda membukanya menggunakan Komputer atau Laptop.",
+    a8: "Ya, tentu saja bisa! Anda dapat langsung mengunggah file ZIP melalui HP Anda. Namun, untuk pengalaman terbaik (terutama saat melihat grafik dan daftar yang berisi ribuan nama), kami merekomendasikan Anda membukanya menggunakan Komputer atau Laptop.",
     q9: "Mengapa jumlah followers di aplikasi ini sedikit berbeda dengan angka di profil Instagram saya?",
     a9: "Instagram seringkali memiliki jeda (delay) saat memproses file cadangan (backup) data Anda. Akun yang baru saja follow atau unfollow dalam beberapa jam sebelum Anda meminta data mungkin belum masuk ke dalam file ZIP. Selain itu, akun bot/spam yang telah dihapus atau ditangguhkan oleh Instagram biasanya otomatis tidak disertakan dalam file backup.",
     
@@ -195,7 +195,7 @@ export const dictionaries = {
     privacyBadge: "100% Client-Side Privacy",
     heroTitle1: "Track Who Unfollowed You,",
     heroTitle2: "Without Logging In",
-    heroDesc: "It's easy—just upload your Instagram ZIP data. Your privacy is 100% guaranteed since no data is ever sent to our servers.",
+    heroDesc: "It's easy: just upload your Instagram ZIP data. Your privacy is 100% guaranteed since no data is ever sent to our servers.",
     summaryTitle: "Your Account Summary",
     summaryDesc: "Based on data saved locally on your device.",
     checkAnotherBtn: "Check Another File",
@@ -374,7 +374,7 @@ export const dictionaries = {
     q7: "I uploaded the ZIP file, but why do I get an error or a 'data not found' warning?",
     a7: "Make sure you selected the JSON format (not HTML) when requesting your data from Instagram. Also, ensure the file you upload is still in its original format (ending in .zip); you don't need to extract, unzip, or rename the file beforehand.",
     q8: "Can I use this app on my mobile phone (Smartphone)?",
-    a8: "Yes, absolutely! You can directly upload the ZIP file using your phone. However, for the best experience—especially when viewing charts and lists containing thousands of names—we highly recommend opening it on a Computer or Laptop.",
+    a8: "Yes, absolutely! You can directly upload the ZIP file using your phone. However, for the best experience (especially when viewing charts and lists containing thousands of names), we highly recommend opening it on a Computer or Laptop.",
     q9: "Why is the follower count in this app slightly different from the number on my Instagram profile?",
     a9: "Instagram often experiences a delay when processing your data backup file. Accounts that recently followed or unfollowed you a few hours before requesting the data might not be included in the ZIP file. Additionally, bot/spam accounts that have been deleted or suspended by Instagram are usually excluded from the backup automatically.",
     

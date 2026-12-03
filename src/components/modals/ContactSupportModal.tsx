@@ -1,17 +1,24 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useSupport } from '@/contexts/SupportContext';
 import { X, Send, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import { submitTicket } from '@/app/actions/submitTicket';
+import CustomSelect from '../ui/CustomSelect';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 export default function ContactSupportModal() {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const { isOpen, closeSupport } = useSupport();
+  const modalRef = useRef<HTMLDivElement>(null);
   
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [category, setCategory] = useState('Bug');
+
+  useFocusTrap(modalRef, isOpen, closeSupport);
 
   const content = {
     title: language === 'id' ? 'Hubungi Bantuan' : 'Contact Support',
@@ -35,41 +42,64 @@ export default function ContactSupportModal() {
   };
 
   useEffect(() => {
-    if (isOpen) {
-      setStatus('idle');
-      setErrorMessage('');
-    }
+    if (!isOpen) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStatus('idle');
+    setErrorMessage('');
+    setCategory('Bug');
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus('loading');
-    
-    const formData = new FormData(e.currentTarget);
-    const result = await submitTicket(formData);
-    
-    if (result.success) {
-      setStatus('success');
-    } else {
+    setErrorMessage('');
+
+    try {
+      const formData = new FormData(e.currentTarget);
+      const result = await submitTicket(formData);
+
+      if (result.success) {
+        setStatus('success');
+      } else {
+        setStatus('error');
+        setErrorMessage(
+          result.error || (language === 'id' ? 'Terjadi kesalahan saat mengirim pesan.' : 'Something went wrong.')
+        );
+      }
+    } catch {
       setStatus('error');
-      setErrorMessage(result.error || 'Something went wrong');
+      setErrorMessage(
+        language === 'id'
+          ? 'Gagal terhubung ke server. Periksa koneksi internet Anda lalu coba lagi.'
+          : 'Failed to reach the server. Please check your connection and try again.'
+      );
     }
   }
 
   const inputClass = "w-full bg-zinc-800 border border-zinc-700 rounded-lg p-2.5 text-white outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-zinc-500";
 
-  return (
-    <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="support-modal-title"
+      onClick={closeSupport}
+    >
       <div 
-        className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+        ref={modalRef}
+        tabIndex={-1}
+        className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between p-4 border-b border-zinc-800">
-          <h2 className="text-lg font-semibold text-white">{content.title}</h2>
+          <h2 id="support-modal-title" className="text-lg font-semibold text-white">{content.title}</h2>
           <button 
+            type="button"
             onClick={closeSupport}
+            aria-label={content.closeBtn}
             className="p-1 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors"
           >
             <X size={20} />
@@ -96,8 +126,12 @@ export default function ContactSupportModal() {
               <p className="text-sm text-zinc-400 mb-2">{content.desc}</p>
               
               {status === 'error' && (
-                <div className="flex items-center gap-2 p-3 text-sm text-red-400 bg-red-400/10 rounded-lg border border-red-400/20">
-                  <AlertCircle size={16} />
+                <div
+                  role="alert"
+                  aria-live="assertive"
+                  className="flex items-center gap-2 p-3 text-sm text-red-400 bg-red-400/10 rounded-lg border border-red-400/20"
+                >
+                  <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
                   <span>{errorMessage}</span>
                 </div>
               )}
@@ -106,17 +140,20 @@ export default function ContactSupportModal() {
                 <label htmlFor="category" className="text-sm font-medium text-zinc-300">
                   {content.categoryLabel}
                 </label>
-                <select 
-                  id="category" 
-                  name="category" 
-                  required
-                  className={inputClass}
-                >
-                  <option value="Bug">{content.catBug}</option>
-                  <option value="Payment">{content.catPayment}</option>
-                  <option value="Feature">{content.catFeature}</option>
-                  <option value="Other">{content.catOther}</option>
-                </select>
+                <CustomSelect
+                  id="category"
+                  name="category"
+                  value={category}
+                  onChange={setCategory}
+                  ariaLabel={content.categoryLabel}
+                  surface="dark"
+                  options={[
+                    { value: 'Bug', label: content.catBug },
+                    { value: 'Payment', label: content.catPayment },
+                    { value: 'Feature', label: content.catFeature },
+                    { value: 'Other', label: content.catOther },
+                  ]}
+                />
               </div>
 
               <div className="space-y-1.5">
@@ -163,7 +200,7 @@ export default function ContactSupportModal() {
               <button 
                 type="submit" 
                 disabled={status === 'loading'}
-                className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-70 disabled:cursor-not-allowed text-white font-medium p-3 rounded-lg transition-colors mt-2"
+                className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-70 disabled:cursor-not-allowed text-zinc-950 font-semibold p-3 rounded-lg transition-colors mt-2"
               >
                 {status === 'loading' ? (
                   <>
@@ -181,6 +218,7 @@ export default function ContactSupportModal() {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -3,27 +3,30 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { ShieldCheck, Check, Zap, Star } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
-const FeatureItem = ({ icon: Icon, text, isFaded, iconColor, textStyle }: { icon?: any, text: string, isFaded?: boolean, iconColor?: string, textStyle?: string }) => (
-  <li className={`flex items-start gap-3 ${isFaded ? 'opacity-50' : ''}`}>
+const FeatureItem = ({ icon: Icon, text, isFaded, iconColor, textStyle }: { icon?: React.ComponentType<{ className?: string }>, text: string, isFaded?: boolean, iconColor?: string, textStyle?: string }) => (
+  <li className="flex items-start gap-3">
     {Icon ? (
       <Icon className={`w-5 h-5 shrink-0 mt-0.5 ${iconColor || 'text-emerald-500'}`} />
     ) : (
       <span className="w-5 h-5 flex items-center justify-center shrink-0 mt-0.5">
-        <span className="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+        <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500"></span>
       </span>
     )}
-    <span className={`text-sm ${textStyle || 'text-zinc-700'}`}>{text}</span>
+    <span className={`text-sm ${textStyle || (isFaded ? 'text-zinc-600 dark:text-zinc-400' : 'text-zinc-700')}`}>{text}</span>
   </li>
 );
 
 export default function PricingSection() {
   const { language } = useLanguage();
   const carouselRef = useRef<HTMLDivElement>(null);
+  const touchResumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prefersReducedMotion = useReducedMotion();
   const [isInteracting, setIsInteracting] = useState(false);
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const checkMobile = () => window.innerWidth < 768;
     let interval: NodeJS.Timeout;
     
@@ -45,7 +48,13 @@ export default function PricingSection() {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [isInteracting]);
+  }, [isInteracting, prefersReducedMotion]);
+
+  useEffect(() => {
+    return () => {
+      if (touchResumeTimerRef.current) clearTimeout(touchResumeTimerRef.current);
+    };
+  }, []);
 
   const handleUploadClick = () => {
     const el = document.getElementById('upload-section');
@@ -54,7 +63,7 @@ export default function PricingSection() {
   };
 
   return (
-    <section className="w-full max-w-6xl mx-auto px-6 md:px-12 lg:px-[100px] py-16 md:py-24" id="pricing">
+    <section className="w-full max-w-6xl mx-auto px-6 md:px-12 lg:px-[100px] py-16 md:py-24 scroll-mt-24" id="pricing">
       <div className="text-center mb-12 md:mb-16">
         <h2 className="text-3xl md:text-fluid-h2 font-black text-zinc-900 mb-4 tracking-tight">
           {language === 'en' ? 'Unlock Your Full Instagram Insights' : 'Buka Semua Data Instagram-mu'}
@@ -71,9 +80,13 @@ export default function PricingSection() {
         className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-4 xl:gap-8 max-w-6xl mx-auto overflow-x-auto snap-x snap-mandatory hide-scrollbar pb-6 md:pb-0 items-stretch"
         onMouseEnter={() => setIsInteracting(true)}
         onMouseLeave={() => setIsInteracting(false)}
-        onTouchStart={() => setIsInteracting(true)}
+        onTouchStart={() => {
+          if (touchResumeTimerRef.current) clearTimeout(touchResumeTimerRef.current);
+          setIsInteracting(true);
+        }}
         onTouchEnd={() => {
-          setTimeout(() => setIsInteracting(false), 3000); // Resume auto scroll after 3s of touch end
+          if (touchResumeTimerRef.current) clearTimeout(touchResumeTimerRef.current);
+          touchResumeTimerRef.current = setTimeout(() => setIsInteracting(false), 3000);
         }}
         onScroll={() => setIsInteracting(true)}
       >
@@ -89,7 +102,7 @@ export default function PricingSection() {
             <h3 className="text-xl lg:text-lg xl:text-2xl font-bold text-zinc-900 mb-2">Basic (Free)</h3>
             <div className="flex items-baseline gap-1 flex-wrap">
               <span className="text-3xl lg:text-2xl xl:text-4xl font-black text-zinc-900 whitespace-nowrap">Rp 0</span>
-              <span className="text-sm lg:text-xs xl:text-sm font-medium text-zinc-500 whitespace-nowrap">/ selamanya</span>
+              <span className="text-sm lg:text-xs xl:text-sm font-medium text-zinc-500 whitespace-nowrap">/ {language === 'en' ? 'forever' : 'selamanya'}</span>
             </div>
             <p className="text-sm lg:text-xs xl:text-sm text-zinc-500 mt-2">
               {language === 'en' ? 'Try the core features at zero cost. Safe and private.' : 'Coba fitur dasar tanpa biaya. Aman dan privat.'}
@@ -99,7 +112,7 @@ export default function PricingSection() {
           <ul className="space-y-4 lg:space-y-3 xl:space-y-4 mb-8 flex-1">
             <FeatureItem icon={Check} text={language === 'en' ? 'Interactive Analytics Charts' : 'Grafik Analisis Interaktif'} />
             <FeatureItem text={language === 'en' ? 'Limited to 250 Random Accounts' : 'Terbatas 250 Akun Acak'} isFaded textStyle="text-zinc-500" />
-            <FeatureItem text={language === 'en' ? 'No PDF Export' : 'Tidak Bisa Ekspor PDF'} isFaded textStyle="text-zinc-500" />
+            <FeatureItem icon={Check} text={language === 'en' ? 'Limited PDF Export (250 Accounts)' : 'Ekspor PDF Terbatas (250 Akun)'} iconColor="text-zinc-400" textStyle="text-zinc-600" />
             <FeatureItem text={language === 'en' ? 'Contains Advertisements' : 'Masih Terdapat Iklan'} isFaded textStyle="text-zinc-500" />
             <FeatureItem text={language === 'en' ? 'Limited to 1 Device' : 'Hanya 1 Perangkat'} isFaded textStyle="text-zinc-500" />
           </ul>
@@ -118,13 +131,13 @@ export default function PricingSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
-          className="w-[85vw] max-w-[85vw] md:w-auto md:max-w-none snap-center shrink-0 bg-white rounded-3xl border-2 border-zinc-900 p-6 lg:p-5 xl:p-8 shadow-xl flex flex-col relative transition-all h-full"
+          className="w-[85vw] max-w-[85vw] md:w-auto md:max-w-none snap-center shrink-0 bg-white rounded-3xl border-2 border-zinc-900 dark:border-zinc-500 p-6 lg:p-5 xl:p-8 shadow-xl flex flex-col relative transition-all h-full"
         >
           <div className="mb-6">
             <h3 className="text-xl lg:text-lg xl:text-2xl font-bold text-zinc-900 mb-2">Premium (Personal)</h3>
             <div className="flex items-baseline gap-1 flex-wrap">
               <span className="text-3xl lg:text-2xl xl:text-4xl font-black text-zinc-900 whitespace-nowrap">Rp 25.000</span>
-              <span className="text-sm lg:text-xs xl:text-sm font-medium text-zinc-500 whitespace-nowrap">/ akun</span>
+              <span className="text-sm lg:text-xs xl:text-sm font-medium text-zinc-500 whitespace-nowrap">/ {language === 'en' ? 'account' : 'akun'}</span>
             </div>
             <p className="text-sm lg:text-xs xl:text-sm text-zinc-500 mt-2">
               {language === 'en' ? 'One-time payment. Perfect for personal use to check a single account.' : 'Bayar sekali. Cocok untuk penggunaan pribadi pada 1 akun.'}
@@ -155,14 +168,13 @@ export default function PricingSection() {
           transition={{ delay: 0.2 }}
           className="w-[85vw] max-w-[85vw] md:w-auto md:max-w-none snap-center shrink-0 bg-white rounded-3xl border-2 border-teal-600 p-6 lg:p-5 xl:p-8 shadow-xl shadow-teal-500/10 flex flex-col relative overflow-hidden h-full"
         >
-          <div className="absolute top-0 inset-x-0 h-1.5 bg-teal-600"></div>
-          <div className="absolute top-4 right-4 lg:top-3 lg:right-3 xl:top-5 xl:right-5 bg-teal-50 text-teal-700 text-xs font-bold px-2 py-1 xl:px-3 rounded-full flex items-center gap-1 border border-teal-100 scale-90 lg:scale-75 xl:scale-100 origin-top-right">
-            <Star size={12} className="fill-teal-600" /> {language === 'en' ? 'BEST VALUE' : 'PALING UNTUNG'}
+          <div className="absolute top-4 right-4 lg:top-3 lg:right-3 xl:top-5 xl:right-5 bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 text-xs font-bold px-2 py-1 xl:px-3 rounded-full flex items-center gap-1 border border-teal-200 dark:border-teal-500/30 scale-90 lg:scale-75 xl:scale-100 origin-top-right">
+            <Star size={12} className="fill-teal-600 dark:fill-teal-400" aria-hidden="true" /> {language === 'en' ? 'BEST VALUE' : 'PALING UNTUNG'}
           </div>
 
           <div className="mb-6">
             <h3 className="text-xl lg:text-lg xl:text-2xl font-bold text-zinc-900 mb-2 flex items-center gap-1 flex-wrap pr-16 lg:pr-14 xl:pr-0">
-              Premium<span className="text-teal-600">+</span> <span className="text-base lg:text-sm xl:text-lg font-medium text-zinc-400 ml-1">(Pro)</span>
+              Premium<span className="text-teal-600">+</span> <span className="text-base lg:text-sm xl:text-lg font-medium text-zinc-500 dark:text-zinc-400 ml-1">(Pro)</span>
             </h3>
             <div className="flex items-baseline gap-1 flex-wrap">
               <span className="text-3xl lg:text-2xl xl:text-4xl font-black text-zinc-900 whitespace-nowrap">Rp 50.000</span>

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useTheme } from '@/contexts/ThemeContext';
 import ChartContainer from './ChartContainer';
 
 interface CohortChartProps {
@@ -11,6 +12,7 @@ interface CohortChartProps {
 
 export default function CohortChart({ data }: CohortChartProps) {
   const { t } = useLanguage();
+  const { isDark } = useTheme();
   const [currentPage, setCurrentPage] = useState(1);
   const [isTablet, setIsTablet] = useState(false);
   const itemsPerPage = 10;
@@ -48,13 +50,14 @@ export default function CohortChart({ data }: CohortChartProps) {
       <div className="h-64 md:h-80 w-full relative z-10 flex items-center justify-center">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={paginatedData} margin={{ top: 20, right: 10, left: -20, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e4e4e7" />
-            <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{fill: '#71717a', fontSize: 12, fontFamily: 'monospace'}} dy={10} />
-            <YAxis axisLine={false} tickLine={false} tick={{fill: '#71717a', fontSize: 12, fontFamily: 'monospace'}} />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#27272a' : '#e4e2da'} />
+            <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{fill: isDark ? '#a1a1aa' : '#63625d', fontSize: 12, fontFamily: 'monospace'}} dy={10} />
+            <YAxis axisLine={false} tickLine={false} tick={{fill: isDark ? '#a1a1aa' : '#63625d', fontSize: 12, fontFamily: 'monospace'}} />
             <Tooltip 
-              cursor={{fill: '#f4f4f5'}}
-              contentStyle={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e4e4e7', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', fontFamily: 'monospace' }}
-              itemStyle={{ fontWeight: 'bold' }}
+              cursor={{fill: isDark ? '#27272a' : '#edece6'}}
+              contentStyle={{ backgroundColor: isDark ? '#18181b' : '#fbfaf7', borderRadius: '12px', border: `1px solid ${isDark ? '#3f3f46' : '#e4e2da'}`, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.15)', fontFamily: 'monospace' }}
+              labelStyle={{ fontWeight: 'bold', color: isDark ? '#f4f4f5' : '#1f1f23', marginBottom: '6px' }}
+              itemStyle={{ fontWeight: 'bold', color: isDark ? '#d4d4d8' : '#575652' }}
             />
             
             <Bar dataKey="mutuals" name={t('cohortMutuals')} stackId={currentStackId} fill="#10b981" maxBarSize={40} isAnimationActive={false} radius={isTablet ? [4, 4, 0, 0] : [0, 0, 0, 0]} />

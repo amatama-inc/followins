@@ -1,6 +1,6 @@
 import { useLanguage } from '@/i18n/LanguageContext';
 import Link from 'next/link';
-import { Shield, FileText, Mail } from 'lucide-react';
+import { Shield, FileText } from 'lucide-react';
 import EmailSupportLink from '../shared/EmailSupportLink';
 
 export default function Footer() {
@@ -27,17 +27,17 @@ export default function Footer() {
           </div>
 
           {/* Links */}
-          <div className="flex flex-wrap justify-center gap-6 md:gap-8">
-            <Link href="/privacy" className="flex items-center gap-2 text-zinc-400 hover:text-white transition-colors font-medium text-sm group">
-              <Shield size={16} className="text-emerald-500" />
+          <div className="flex flex-wrap justify-center gap-4 md:gap-8">
+            <Link href="/privacy" className="min-h-[32px] py-1.5 px-1 flex items-center gap-2 text-zinc-400 hover:text-white transition-colors font-medium text-sm group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+              <Shield size={16} className="text-emerald-500 shrink-0" aria-hidden="true" />
               {t('privacyPolicy')}
             </Link>
-            <Link href="/terms" className="flex items-center gap-2 text-zinc-400 hover:text-white transition-colors font-medium text-sm group">
-              <FileText size={16} className="text-emerald-500" />
+            <Link href="/terms" className="min-h-[32px] py-1.5 px-1 flex items-center gap-2 text-zinc-400 hover:text-white transition-colors font-medium text-sm group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+              <FileText size={16} className="text-emerald-500 shrink-0" aria-hidden="true" />
               {t('termsOfService')}
             </Link>
             <EmailSupportLink 
-              className="flex items-center gap-2 text-zinc-400 hover:text-white transition-colors font-medium text-sm group" 
+              className="min-h-[32px] py-1.5 px-1 flex items-center gap-2 text-zinc-400 hover:text-white transition-colors font-medium text-sm group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" 
               showIcon={true} 
             />
           </div>

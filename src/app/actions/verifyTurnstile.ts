@@ -20,6 +20,7 @@ export async function verifyTurnstileToken(token: string) {
         secret: secretKey,
         response: token,
       }),
+      signal: AbortSignal.timeout(5000),
     });
 
     const data = await res.json();

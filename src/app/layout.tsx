@@ -66,11 +66,13 @@ export const metadata: Metadata = {
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { SupportProvider } from "@/contexts/SupportContext";
+import { ToastProvider } from "@/contexts/ToastContext";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import DummyAd from "@/components/shared/DummyAd";
 import AdBlockDetector from "@/components/shared/AdBlockDetector";
 import PwaSetup from "@/components/shared/PwaSetup";
+import InAppBrowserBanner from "@/components/shared/InAppBrowserBanner";
 import ContactSupportModal from "@/components/modals/ContactSupportModal";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -82,12 +84,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col transition-colors duration-300 overflow-x-hidden w-full relative">
         <ThemeProvider>
           <LanguageProvider>
-            <SupportProvider>
-              {children}
-              <ContactSupportModal />
-            </SupportProvider>
-            <AdBlockDetector />
-            <PwaSetup />
+            <ToastProvider>
+              <SupportProvider>
+                <InAppBrowserBanner />
+                {children}
+                <ContactSupportModal />
+              </SupportProvider>
+              <AdBlockDetector />
+              <PwaSetup />
+            </ToastProvider>
           </LanguageProvider>
           <DummyAd variant="sticky" />
         </ThemeProvider>

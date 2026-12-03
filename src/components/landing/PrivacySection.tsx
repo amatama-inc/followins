@@ -3,26 +3,27 @@
 import { useLanguage } from '@/i18n/LanguageContext';
 import { ShieldCheck, KeyRound, Code, ChevronDown } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { motion, AnimatePresence, useInView, useReducedMotion } from 'framer-motion';
 
 export default function PrivacySection() {
   const { t } = useLanguage();
   // By default open the first item (index 0)
   const [openIndex, setOpenIndex] = useState<number>(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(true);
+  const prefersReducedMotion = useReducedMotion();
 
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { margin: "-100px" });
 
   useEffect(() => {
-    if (!isAutoPlaying || !isInView) return;
+    if (!isAutoPlaying || !isInView || prefersReducedMotion) return;
 
     const interval = setInterval(() => {
       setOpenIndex((prev) => (prev + 1) % 3); // cycles 0, 1, 2
     }, 6000); // 6 seconds interval
 
     return () => clearInterval(interval);
-  }, [isAutoPlaying, isInView]);
+  }, [isAutoPlaying, isInView, prefersReducedMotion]);
 
   const toggleOpen = (index: number) => {
     setIsAutoPlaying(false); // Stop autoplay when user manually interacts
@@ -76,39 +77,44 @@ export default function PrivacySection() {
               {t('privacyDesc')}
             </p>
             
-            <div className="space-y-4">
+            <div className="space-y-4" onFocus={() => setIsAutoPlaying(false)}>
               {points.map((point, index) => {
                 const isOpen = openIndex === index;
+                const panelId = `privacy-panel-${index}`;
                 return (
                   <div 
                     key={index} 
                     className="flex flex-col border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 rounded-2xl transition-colors overflow-hidden"
                   >
-                    <button 
-                      onClick={() => toggleOpen(index)}
-                      className="w-full flex gap-4 md:gap-6 items-center p-4 md:p-5 text-left focus:outline-none"
-                    >
-                      <div className={`w-12 h-12 md:w-14 md:h-14 rounded-xl border flex items-center justify-center shrink-0 transition-all duration-700 ease-in-out ${isOpen ? 'bg-zinc-900 border-transparent text-white shadow-md scale-105' : 'bg-white border-zinc-200 text-zinc-700'}`}>
-                        {point.icon}
-                      </div>
-                      <div className="flex-1">
-                        <h3 className={`text-fluid-h4 font-bold transition-colors duration-700 ${isOpen ? 'text-zinc-900' : 'text-zinc-700'}`}>
+                    <h3 className="m-0">
+                      <button 
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => toggleOpen(index)}
+                        className="w-full flex gap-4 md:gap-6 items-center p-4 md:p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 rounded-2xl"
+                      >
+                        <div className={`w-12 h-12 md:w-14 md:h-14 rounded-xl border flex items-center justify-center shrink-0 transition-all duration-700 ease-in-out ${isOpen ? 'bg-zinc-900 border-transparent text-white shadow-md scale-105' : 'bg-white border-zinc-200 text-zinc-700'}`} aria-hidden="true">
+                          {point.icon}
+                        </div>
+                        <span className={`flex-1 text-fluid-h4 font-bold transition-colors duration-700 ${isOpen ? 'text-zinc-900' : 'text-zinc-700'}`}>
                           {point.title as string}
-                        </h3>
-                      </div>
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-700 ease-in-out shrink-0 ${isOpen ? 'rotate-180 bg-zinc-100 text-zinc-900' : 'bg-white border border-zinc-200 text-zinc-400'}`}>
-                        <ChevronDown className="w-4 h-4" />
-                      </div>
-                    </button>
+                        </span>
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-700 ease-in-out shrink-0 ${isOpen ? 'rotate-180 bg-zinc-100 text-zinc-900' : 'bg-white border border-zinc-200 text-zinc-400'}`} aria-hidden="true">
+                          <ChevronDown className="w-4 h-4" />
+                        </div>
+                      </button>
+                    </h3>
                     <AnimatePresence initial={false}>
                       {isOpen && (
                         <motion.div
+                          id={panelId}
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: 'auto', opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
                           transition={{ type: "spring", bounce: 0.15, duration: 0.8 }}
                         >
-                          <div className="px-4 md:px-5 pb-4 md:pb-5 pt-1 pl-[76px] md:pl-[96px]">
+                          <div className="px-4 md:px-5 pb-4 md:pb-5 pt-1 sm:pl-[76px] md:pl-[96px]">
                             <motion.p 
                               initial={{ y: -15, opacity: 0 }}
                               animate={{ y: 0, opacity: 1 }}
@@ -128,7 +134,7 @@ export default function PrivacySection() {
             </div>
           </div>
 
-          <div className="w-full lg:w-1/2 p-8 md:p-12 flex items-center justify-center bg-zinc-900 relative z-10 overflow-hidden">
+          <div className="w-full lg:w-1/2 p-8 md:p-12 flex items-center justify-center bg-zinc-900 relative z-10 overflow-hidden" aria-hidden="true">
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:24px_24px]"></div>
             <div className="w-full max-w-lg bg-zinc-950 rounded-xl shadow-2xl overflow-hidden font-mono border border-zinc-800 relative z-10">
               
@@ -149,7 +155,7 @@ export default function PrivacySection() {
                   variants={terminalContainer}
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ margin: "-100px" }}
+                  viewport={{ once: true, margin: "-100px" }}
                   className="text-sm md:text-base text-zinc-300 font-medium leading-loose space-y-2 relative z-10"
                 >
                   <motion.div variants={terminalItem} className="flex items-center gap-2"><span className="text-emerald-500">{`>`}</span> Initializing extraction...</motion.div>

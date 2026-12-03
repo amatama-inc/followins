@@ -94,8 +94,8 @@ export default function NewUnfollowersAlert({ newUnfollowers, kutuLoncat, isFirs
       <div className="relative z-10 flex flex-col md:flex-row gap-6 md:items-center justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-rose-100 text-rose-600 rounded-lg border border-rose-200 dark-icon-rose animate-pulse">
-              <AlertTriangle className="w-5 h-5" />
+            <div className="p-2 bg-rose-100 text-rose-600 rounded-lg border border-rose-200 dark-icon-rose">
+              <AlertTriangle className="w-5 h-5" aria-hidden="true" />
             </div>
             <h2 className="text-fluid-widget-title font-bold text-rose-900 dark-title tracking-tight">
               {language === 'en' ? 'New Unfollowers Detected!' : 'Unfollowers Baru Terdeteksi!'}
@@ -119,8 +119,11 @@ export default function NewUnfollowersAlert({ newUnfollowers, kutuLoncat, isFirs
         </div>
 
         <button 
+          type="button"
+          aria-expanded={expanded}
+          aria-controls="new-unfollowers-list"
           onClick={() => setExpanded(!expanded)}
-          className="px-6 py-3 bg-white hover:bg-rose-50 border border-rose-200 text-rose-700 dark-button-rose font-medium rounded-xl transition-colors shrink-0 shadow-sm"
+          className="px-6 py-3 bg-white hover:bg-rose-50 border border-rose-200 text-rose-700 dark-button-rose font-medium rounded-xl transition-colors shrink-0 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
         >
           {expanded 
             ? (language === 'en' ? 'Hide List' : 'Sembunyikan Daftar')
@@ -131,16 +134,25 @@ export default function NewUnfollowersAlert({ newUnfollowers, kutuLoncat, isFirs
 
       {expanded && (
         <motion.div 
+          id="new-unfollowers-list"
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
           className="relative z-10 mt-6 pt-6 border-t border-rose-200 dark:border-zinc-800"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-            {newUnfollowers.map((u, i) => {
+            {newUnfollowers.map((u) => {
               const isKutuLoncat = kutuLoncat.includes(u);
+              const cleanUsername = deobfuscate(u);
               return (
-                <div key={i} className={`p-3 rounded-lg border flex items-center justify-between ${isKutuLoncat ? 'bg-white border-orange-200 dark:bg-orange-500/5 dark:border-orange-500/20' : 'bg-white/60 border-rose-200 dark:bg-zinc-800/50 dark:border-zinc-700/50'}`}>
-                  <span className={`font-medium text-sm truncate pr-2 ${isKutuLoncat ? 'text-orange-600 dark:text-orange-400' : 'text-zinc-800 dark:text-zinc-300'}`}>@{deobfuscate(u)}</span>
+                <div key={u} className={`p-3 rounded-lg border flex items-center justify-between gap-2 ${isKutuLoncat ? 'bg-white border-orange-200 dark:bg-orange-500/10 dark:border-orange-500/30' : 'bg-white border-rose-200 dark:bg-zinc-800 dark:border-zinc-700'}`}>
+                  <a
+                    href={`https://instagram.com/${cleanUsername}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`font-medium text-sm font-mono truncate hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded ${isKutuLoncat ? 'text-orange-600 dark:text-orange-400' : 'text-zinc-800 dark:text-zinc-200'}`}
+                  >
+                    @{cleanUsername}
+                  </a>
                   {isKutuLoncat && (
                     <span className="text-[10px] font-bold bg-orange-100 text-orange-600 border border-orange-200 dark:bg-orange-500/10 dark:text-orange-400 dark:border-orange-500/20 px-2 py-0.5 rounded-full whitespace-nowrap" title={language === 'en' ? 'Hit & Run (Follow-Unfollow tactic)' : (accountMode === 'private' ? 'Sering request lalu unfollow' : 'Kutu Loncat (Taktik Follow-Unfollow)')}>
                       {language === 'en' ? 'Hit&Run' : (accountMode === 'private' ? 'Mencurigakan' : 'Kutu Loncat')}

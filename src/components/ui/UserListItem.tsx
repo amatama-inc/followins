@@ -45,7 +45,8 @@ export default function UserListItem({
             <input 
               type="text" 
               autoFocus
-              className="flex-1 text-xs border border-zinc-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400"
+              aria-label={language === 'en' ? `Edit label for @${user}` : `Edit label untuk @${user}`}
+              className="flex-1 text-xs border border-zinc-200 rounded-md px-2 py-1.5 focus-visible:outline-none focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500"
               placeholder={language === 'en' ? "Add label..." : "Beri label..."}
               value={editInputValue}
               onChange={(e) => onEditChange(e.target.value)}
@@ -54,19 +55,30 @@ export default function UserListItem({
                 if (e.key === 'Escape') onSetEditing(null);
               }}
             />
-            <button onClick={() => onSaveLabel(user)} className="p-1.5 bg-zinc-900 text-white rounded-md hover:bg-zinc-800 transition-colors shrink-0">
-              <Check className="w-3.5 h-3.5" />
+            <button
+              type="button"
+              onClick={() => onSaveLabel(user)}
+              aria-label={language === 'en' ? 'Save label' : 'Simpan label'}
+              className="min-w-[28px] min-h-[28px] flex items-center justify-center p-1.5 bg-zinc-900 text-white rounded-md hover:bg-zinc-800 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              <Check className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
-            <button onClick={() => onSetEditing(null)} className="p-1.5 bg-zinc-200 text-zinc-600 rounded-md hover:bg-zinc-300 transition-colors shrink-0">
-              <X className="w-3.5 h-3.5" />
+            <button
+              type="button"
+              onClick={() => onSetEditing(null)}
+              aria-label={language === 'en' ? 'Cancel editing' : 'Batal edit'}
+              className="min-w-[28px] min-h-[28px] flex items-center justify-center p-1.5 bg-zinc-200 text-zinc-700 rounded-md hover:bg-zinc-300 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
-          <div className="flex flex-wrap gap-1 mt-1">
+          <div className="flex flex-wrap gap-1.5 mt-1">
             {presetOptions.map((preset, pIdx) => (
               <button 
+                type="button"
                 key={pIdx}
                 onClick={() => onSaveLabel(user, preset)}
-                className="text-[9px] px-1.5 py-0.5 bg-white border border-zinc-200 text-zinc-500 rounded hover:bg-zinc-100 hover:text-zinc-700 transition-colors"
+                className="min-h-[24px] text-[11px] px-2 py-0.5 bg-white border border-zinc-200 text-zinc-600 rounded hover:bg-zinc-100 hover:text-zinc-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               >
                 {preset}
               </button>
@@ -79,10 +91,14 @@ export default function UserListItem({
             <div className="flex items-center gap-2 overflow-hidden">
               <span className="text-zinc-400 font-mono text-xs lg:hidden shrink-0">{index}.</span>
               <button 
+                type="button"
+                role="checkbox"
+                aria-checked={isSelected}
+                aria-label={language === 'en' ? `Select @${user}` : `Pilih @${user}`}
                 onClick={() => onToggleSelect(user)}
-                className={`shrink-0 z-20 transition-colors ${isSelected ? 'opacity-100 text-teal-600' : 'opacity-100 lg:opacity-0 lg:group-hover:opacity-100 text-zinc-300 hover:text-zinc-500'}`}
+                className={`min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md shrink-0 z-20 transition-all focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${isSelected ? 'opacity-100 text-teal-600' : 'opacity-100 lg:opacity-0 lg:group-hover:opacity-100 text-zinc-400 hover:text-zinc-600'}`}
               >
-                {isSelected ? <CheckSquare className="w-4.5 h-4.5" /> : <Square className="w-4.5 h-4.5" />}
+                {isSelected ? <CheckSquare className="w-4.5 h-4.5" aria-hidden="true" /> : <Square className="w-4.5 h-4.5" aria-hidden="true" />}
               </button>
               <a 
                 href={`https://instagram.com/${user}`} 
@@ -114,14 +130,16 @@ export default function UserListItem({
               </a>
             </div>
             <button 
+              type="button"
               onClick={() => {
                 onSetEditing(user);
                 onEditChange(currentLabel || "");
               }}
-              className={`p-1.5 rounded-md transition-colors shrink-0 ${currentLabel ? 'opacity-100 text-teal-600 hover:bg-teal-50' : 'opacity-100 lg:opacity-0 lg:group-hover:opacity-100 text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100'}`}
+              aria-label={language === 'en' ? `Add or edit label for @${user}` : `Tambah atau edit label untuk @${user}`}
+              className={`min-w-[28px] min-h-[28px] flex items-center justify-center p-1.5 rounded-md transition-all shrink-0 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${currentLabel ? 'opacity-100 text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-500/10' : 'opacity-100 lg:opacity-0 lg:group-hover:opacity-100 text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100'}`}
               title={language === 'en' ? 'Add/Edit Label' : 'Tambah/Edit Label'}
             >
-              <Tag className="w-4 h-4" />
+              <Tag className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
           
