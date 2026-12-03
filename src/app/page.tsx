@@ -54,124 +54,128 @@ export default function Home() {
         <main className="flex-1 flex flex-col">
           {session.status === 'idle' && (
             <>
-              {/* Clean Minimalist Hero */}
-              <div className="w-full max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-center px-6 md:px-12 lg:px-[100px] pt-10 pb-12 md:pb-20 gap-8 lg:gap-12">
-                {/* Left Column */}
-                <div className="w-full lg:w-1/2 flex flex-col items-center lg:items-start justify-center relative z-10 text-center lg:text-left lg:pr-4">
-                  <h1 className="text-fluid-h1 font-black tracking-tight mb-6 leading-[1.1] animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    <span className="text-zinc-900">{t('heroTitle1')}</span>
-                    <br />
+              {/* Editorial Asymmetric Hero */}
+              <section className="w-full max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between px-6 md:px-12 lg:px-[100px] pt-10 pb-16 md:pt-16 md:pb-24 gap-10 lg:gap-14">
+                {/* Left Column (7/12) */}
+                <div className="w-full lg:w-7/12 flex flex-col items-center lg:items-start justify-center relative z-10 text-center lg:text-left">
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-xs font-mono text-zinc-600 mb-6">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+                    <span>{t('privacyBadge')}</span>
+                  </div>
+
+                  <h1 className="text-fluid-h1 font-black tracking-[-0.03em] mb-6 leading-[1.06] max-w-[18ch] animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <span className="text-zinc-900">{t('heroTitle1')}</span>{' '}
                     <span className="text-zinc-900">{t('heroTitle2')}</span>
                   </h1>
 
-                  <p className="text-fluid-p text-zinc-600 max-w-xl leading-relaxed mx-auto lg:mx-0 font-light mb-8 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-100 fill-mode-both">
+                  <p className="text-fluid-p text-zinc-600 max-w-xl leading-relaxed mx-auto lg:mx-0 font-normal mb-8 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-100 fill-mode-both">
                     {t('heroDesc')}
                   </p>
 
-                  {/* Feature Checklist */}
+                  {/* Unified Hairline Proof Strip */}
                   <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                    className="flex flex-nowrap items-center justify-center lg:justify-start gap-1 sm:gap-2 lg:gap-3 text-xs sm:text-sm font-medium text-zinc-700 w-full"
+                    transition={{ duration: 0.45, delay: 0.15 }}
+                    className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2.5 text-xs sm:text-sm font-medium text-zinc-700 pt-5 border-t border-zinc-200 w-full max-w-xl"
                   >
-                    <div className="flex items-center gap-1 sm:gap-2 bg-white px-2 sm:px-4 py-1.5 sm:py-2 rounded-lg border border-zinc-200 shadow-sm whitespace-nowrap">
-                      <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0" />
+                    <div className="flex items-center gap-2 whitespace-nowrap">
+                      <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                       <span>{language === 'en' ? 'No Data Stored' : 'Data Aman'}</span>
                     </div>
-                    <div className="flex items-center gap-1 sm:gap-2 bg-white px-2 sm:px-4 py-1.5 sm:py-2 rounded-lg border border-zinc-200 shadow-sm whitespace-nowrap">
-                      <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
+                    <div className="flex items-center gap-2 whitespace-nowrap">
+                      <Zap className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                       <span>{language === 'en' ? 'Instant Results' : 'Hasil Instan'}</span>
                     </div>
-                    <div className="flex items-center gap-1 sm:gap-2 bg-white px-2 sm:px-4 py-1.5 sm:py-2 rounded-lg border border-zinc-200 shadow-sm whitespace-nowrap">
-                      <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500 shrink-0" />
+                    <div className="flex items-center gap-2 whitespace-nowrap">
+                      <Lock className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                       <span>{language === 'en' ? 'Fully Private' : '100% Privat'}</span>
                     </div>
                   </motion.div>
                 </div>
 
-                {/* Right Column */}
+                {/* Right Column (5/12) */}
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.5, delay: 0.3 }}
-                  className="w-full lg:w-1/2 flex flex-col items-center lg:items-end justify-center relative z-10 mt-8 lg:mt-0"
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.2 }}
+                  className="w-full lg:w-5/12 flex flex-col items-center lg:items-end justify-center relative z-10"
                 >
-                  <div id="upload-section" className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-xl p-6 md:p-8 shadow-sm relative overflow-hidden scroll-mt-24">
-                    <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+                  <div id="upload-section" className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-5 md:p-6 relative overflow-hidden scroll-mt-24 ring-1 ring-white/5">
+                    <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
                     <div className="relative z-10">
                       <ZipUploader onFileSelect={handleFile} />
 
-                      <div className="w-full mt-6 text-center">
+                      <div className="w-full mt-5 flex items-center justify-center">
                         <button
                           type="button"
                           onClick={handleDemo}
-                          className="text-xs md:text-sm font-medium tracking-wider text-zinc-400 hover:text-emerald-400 transition-all underline underline-offset-4 decoration-zinc-700 hover:decoration-emerald-400"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono font-medium tracking-wide text-zinc-300 hover:text-emerald-400 bg-zinc-950/60 hover:bg-zinc-950 border border-zinc-800 hover:border-emerald-500/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                         >
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
                           {language === 'en' ? "View Live Demo" : "Lihat Contoh Hasil (Demo)"}
                         </button>
                       </div>
                     </div>
                   </div>
                 </motion.div>
-              </div>
-
-              {session.hasHistoryForDivider && <hr className="w-full border-zinc-300" />}
+              </section>
 
               <motion.div
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 32 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.6 }}
+                transition={{ duration: 0.5 }}
                 className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-[100px]"
               >
                 <HistoryWidget onRestore={session.handleRestore} />
               </motion.div>
 
-              <hr className="w-full border-zinc-300" />
-              <div className="w-full flex justify-center py-6">
-                <DummyAd variant="in-feed" className="!my-0 max-w-full" />
+              <div className="w-full border-t border-zinc-200 bg-white">
+                <div className="w-full flex justify-center py-6 px-4">
+                  <DummyAd variant="in-feed" className="!my-0 max-w-full" />
+                </div>
+
+                <motion.div initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.5 }}>
+                  <HowItWorks />
+                </motion.div>
               </div>
-              <hr className="w-full border-zinc-300" />
 
-              <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.6 }}>
-                <HowItWorks />
-              </motion.div>
+              <div className="w-full border-t border-zinc-200 bg-zinc-50">
+                <div className="w-full flex justify-center pt-8 pb-2 px-4">
+                  <DummyAd variant="in-feed" className="!my-0 max-w-full" />
+                </div>
 
-              <hr className="w-full border-zinc-300" />
-              <div className="w-full flex justify-center py-6">
-                <DummyAd variant="in-feed" className="!my-0 max-w-full" />
+                <motion.div initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.5 }}>
+                  <Features />
+                </motion.div>
               </div>
-              <hr className="w-full border-zinc-300" />
 
-              <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.6 }}>
-                <Features />
-              </motion.div>
+              <div className="w-full border-t border-zinc-200 bg-white">
+                <div className="w-full flex justify-center pt-8 pb-2 px-4">
+                  <DummyAd variant="in-feed" className="!my-0 max-w-full" />
+                </div>
 
-              <hr className="w-full border-zinc-300" />
-              <div className="w-full flex justify-center py-6">
-                <DummyAd variant="in-feed" className="!my-0 max-w-full" />
+                <motion.div initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.5 }}>
+                  <PrivacySection />
+                </motion.div>
               </div>
-              <hr className="w-full border-zinc-300" />
 
-              <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.6 }}>
-                <PrivacySection />
-              </motion.div>
+              <div className="w-full border-t border-zinc-200 bg-zinc-50">
+                <div className="w-full flex justify-center pt-8 pb-2 px-4">
+                  <DummyAd variant="in-feed" className="!my-0 max-w-full" />
+                </div>
 
-              <div className="w-full flex justify-center py-6">
-                <DummyAd variant="in-feed" className="!my-0 max-w-full" />
+                <motion.div initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.5 }}>
+                  <PricingSection />
+                </motion.div>
               </div>
-              <hr className="w-full border-zinc-300" />
 
-              <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.6 }}>
-                <PricingSection />
-              </motion.div>
-
-              <hr className="w-full border-zinc-300" />
-
-              <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.6 }}>
-                <FAQ />
-              </motion.div>
+              <div className="w-full border-t border-zinc-200 bg-white">
+                <motion.div initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.5 }}>
+                  <FAQ />
+                </motion.div>
+              </div>
             </>
           )}
 

@@ -63,21 +63,21 @@ export default function PricingSection() {
   };
 
   return (
-    <section className="w-full max-w-6xl mx-auto px-6 md:px-12 lg:px-[100px] py-16 md:py-24 scroll-mt-24" id="pricing">
-      <div className="text-center mb-12 md:mb-16">
-        <h2 className="text-3xl md:text-fluid-h2 font-black text-zinc-900 mb-4 tracking-tight">
-          {language === 'en' ? 'Unlock Your Full Instagram Insights' : 'Buka Semua Data Instagram-mu'}
+    <section className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-[100px] py-16 md:py-24 scroll-mt-24" id="pricing">
+      <div className="text-left max-w-2xl mb-12 md:mb-14">
+        <h2 className="text-fluid-h2 font-black text-zinc-900 mb-4 tracking-[-0.02em] leading-tight">
+          {language === 'en' ? 'Simple Plans, Full Access' : 'Pilih Paket Sesuai Kebutuhan'}
         </h2>
-        <p className="text-base md:text-lg text-zinc-600 max-w-2xl mx-auto font-light">
+        <p className="text-fluid-subtitle text-zinc-600 font-normal leading-relaxed">
           {language === 'en' 
-            ? 'Stop guessing who unfollowed you. Choose a plan to reveal hidden accounts and get full access to your data.' 
-            : 'Berhenti menebak siapa yang unfollow kamu. Pilih paket di bawah untuk membuka akun yang disembunyikan dan dapatkan akses penuh.'}
+            ? 'Start free with core analytics, or reveal every hidden account with a one-time personal or creator license.' 
+            : 'Mulai gratis untuk analisis inti, atau buka seluruh akun tersembunyi dengan lisensi personal maupun kreator.'}
         </p>
       </div>
 
       <div 
         ref={carouselRef}
-        className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-4 xl:gap-8 max-w-6xl mx-auto overflow-x-auto snap-x snap-mandatory hide-scrollbar pb-6 md:pb-0 items-stretch"
+        className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6 mx-auto overflow-x-auto snap-x snap-mandatory hide-scrollbar pb-6 md:pb-0 items-stretch"
         onMouseEnter={() => setIsInteracting(true)}
         onMouseLeave={() => setIsInteracting(false)}
         onTouchStart={() => {
@@ -118,7 +118,8 @@ export default function PricingSection() {
           </ul>
 
           <button 
-            className="w-full py-3.5 lg:py-2.5 xl:py-3.5 bg-zinc-100 text-zinc-900 font-semibold rounded-xl hover:bg-zinc-200 transition-colors text-sm xl:text-base mt-auto"
+            type="button"
+            className="w-full py-3.5 lg:py-2.5 xl:py-3.5 bg-zinc-100 text-zinc-900 font-semibold rounded-xl hover:bg-zinc-200 transition-colors text-sm xl:text-base mt-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             onClick={handleUploadClick}
           >
             {language === 'en' ? 'Upload ZIP to start' : 'Unggah ZIP untuk mulai'}
@@ -153,7 +154,8 @@ export default function PricingSection() {
           </ul>
 
           <button 
-            className="w-full py-3.5 lg:py-2.5 xl:py-3.5 bg-zinc-900 text-white font-semibold rounded-xl hover:bg-zinc-800 transition-colors text-sm xl:text-base mt-auto"
+            type="button"
+            className="w-full py-3.5 lg:py-2.5 xl:py-3.5 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 font-semibold rounded-xl hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors text-sm xl:text-base mt-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             onClick={handleUploadClick}
           >
             {language === 'en' ? 'Upload ZIP to start' : 'Unggah ZIP untuk mulai'}
@@ -194,7 +196,8 @@ export default function PricingSection() {
           </ul>
 
           <button 
-            className="w-full py-3.5 lg:py-2.5 xl:py-3.5 bg-teal-600 text-white font-bold rounded-xl hover:bg-teal-700 transition-all hover:shadow-lg hover:shadow-teal-600/20 text-sm xl:text-base mt-auto"
+            type="button"
+            className="w-full py-3.5 lg:py-2.5 xl:py-3.5 bg-teal-700 text-white font-bold rounded-xl hover:bg-teal-800 transition-colors text-sm xl:text-base mt-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
             onClick={handleUploadClick}
           >
             {language === 'en' ? 'Get Premium+ License' : 'Dapatkan Lisensi Premium+'}

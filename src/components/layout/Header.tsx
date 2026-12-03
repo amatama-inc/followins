@@ -15,7 +15,7 @@ interface HeaderProps {
 }
 
 export default function Header({ showNav = true, currentUsername = null, onSwitchAccount, triggerRefresh = 0 }: HeaderProps = {}) {
-  const { t, toggleLanguage } = useLanguage();
+  const { t, language, toggleLanguage } = useLanguage();
   const { isDark, toggleTheme } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
@@ -42,54 +42,83 @@ export default function Header({ showNav = true, currentUsername = null, onSwitc
   };
 
   return (
-    <header className="flex items-center justify-between p-4 md:px-4 lg:px-[100px] bg-white sticky top-0 z-50 border-b border-zinc-200 h-20 shadow-sm transition-colors duration-300">
-      <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 cursor-pointer group min-w-0 shrink-0" onClick={scrollToTop}>
-        <img src="/logo.png" alt="Followins Logo" className="w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 object-contain shrink-0" />
-        <span className="font-bold text-lg sm:text-fluid-h3 tracking-tight text-zinc-900 truncate">
+    <header className="flex items-center justify-between px-4 md:px-8 lg:px-[100px] bg-white sticky top-0 z-50 border-b border-zinc-200 h-16 md:h-[72px] transition-colors duration-300">
+      <button
+        type="button"
+        onClick={scrollToTop}
+        className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group min-w-0 shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt="Followins Logo" width={36} height={36} className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105" />
+        <span className="font-bold text-base sm:text-lg tracking-tight text-zinc-900 font-mono truncate">
           FOLLOWINS
         </span>
-      </div>
+      </button>
 
       {/* Desktop Navigation */}
       {showNav && (
-        <nav className="hidden md:flex items-center gap-3 lg:gap-8 h-full px-1 lg:px-8">
-          <button onClick={() => scrollToSection('how-it-works')} className="text-sm font-medium text-zinc-600 hover:text-zinc-900 transition-colors whitespace-nowrap">
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-1 lg:gap-2 h-full">
+          <button
+            type="button"
+            onClick={() => scrollToSection('how-it-works')}
+            className="px-3.5 py-2 rounded-lg text-sm font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
             {t('navHowItWorks')}
           </button>
-          <button onClick={() => scrollToSection('features')} className="text-sm font-medium text-zinc-600 hover:text-zinc-900 transition-colors whitespace-nowrap">
+          <button
+            type="button"
+            onClick={() => scrollToSection('features')}
+            className="px-3.5 py-2 rounded-lg text-sm font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
             {t('navFeatures')}
           </button>
-          <button onClick={() => scrollToSection('faq')} className="text-sm font-medium text-zinc-600 hover:text-zinc-900 transition-colors whitespace-nowrap">
+          <button
+            type="button"
+            onClick={() => scrollToSection('pricing')}
+            className="px-3.5 py-2 rounded-lg text-sm font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            {language === 'en' ? 'Pricing' : 'Harga'}
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection('faq')}
+            className="px-3.5 py-2 rounded-lg text-sm font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
             {t('navFaq')}
           </button>
         </nav>
       )}
 
-      <div className="flex items-center gap-1.5 sm:gap-2 md:gap-4 lg:gap-6 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 md:gap-2.5 shrink-0">
         <button 
+          type="button"
           onClick={toggleTheme}
-          className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 text-zinc-600 hover:bg-zinc-100 rounded-lg transition-colors hover:text-zinc-900 shrink-0"
+          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          className="flex items-center justify-center w-9 h-9 text-zinc-600 hover:bg-zinc-100 rounded-lg transition-colors hover:text-zinc-900 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           title="Toggle Dark Mode"
         >
-          {isDark ? <Sun className="w-4 h-4 sm:w-5 sm:h-5" /> : <Moon className="w-4 h-4 sm:w-5 sm:h-5" />}
+          {isDark ? <Sun className="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true" /> : <Moon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true" />}
         </button>
 
         <button 
+          type="button"
           onClick={toggleLanguage}
-          className="flex items-center justify-center sm:gap-2 text-sm font-medium text-zinc-600 w-8 h-8 sm:w-auto sm:px-3 sm:py-2 hover:bg-zinc-100 rounded-lg transition-colors hover:text-zinc-900 shrink-0"
+          aria-label="Toggle Language"
+          className="flex items-center justify-center sm:gap-1.5 text-xs sm:text-sm font-medium text-zinc-600 w-9 h-9 sm:w-auto sm:px-3 sm:py-2 hover:bg-zinc-100 rounded-lg transition-colors hover:text-zinc-900 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           title="Toggle Language"
         >
-          <Globe className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-          <span className="hidden sm:inline whitespace-nowrap">{t('langSwitch')}</span>
+          <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline whitespace-nowrap font-mono text-xs">{t('langSwitch')}</span>
         </button>
 
         {showNav && !hasAccounts && (
           <button 
+            type="button"
             onClick={scrollToTop}
-            className="hidden sm:flex items-center gap-1.5 lg:gap-2 px-3 py-2 lg:px-5 lg:py-2.5 bg-zinc-900 text-white text-sm font-medium rounded-lg hover:bg-zinc-800 transition-colors shadow-sm whitespace-nowrap"
+            className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 lg:px-4 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs lg:text-sm font-semibold rounded-lg hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
           >
             {t('navUpload')}
-            <ArrowUpCircle size={18} />
+            <ArrowUpCircle size={16} aria-hidden="true" />
           </button>
         )}
 

@@ -150,25 +150,29 @@ export default function Features() {
         >
           {duplicatedFeatures.map((feat, idx) => {
             const isDuplicate = idx >= features.length;
+            const featureNum = (idx % features.length) + 1;
             return (
               <div 
                 key={idx} 
                 aria-hidden={isDuplicate ? true : undefined}
-                className="w-[280px] sm:w-[320px] md:w-[380px] group relative flex flex-col items-start gap-0 p-6 md:p-8 rounded-3xl bg-zinc-900 border border-zinc-800 transition-all overflow-hidden hover:border-emerald-500/50 text-left shrink-0 select-none"
+                className="w-[280px] sm:w-[320px] md:w-[360px] group relative flex flex-col items-start p-6 md:p-7 rounded-2xl bg-zinc-950 border border-zinc-800 transition-colors overflow-hidden hover:border-emerald-500/40 text-left shrink-0 select-none"
               >
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
                   
-                <div className="w-14 h-14 md:w-16 md:h-16 shrink-0 rounded-2xl flex items-center justify-center mb-6 bg-emerald-500/10 border border-emerald-500/20 group-hover:scale-110 transition-transform duration-300 [&>svg]:w-6 [&>svg]:h-6 md:[&>svg]:w-8 md:[&>svg]:h-8 [&>svg]:text-emerald-500 relative z-10 pointer-events-none" aria-hidden="true">
-                  {feat.icon}
+                <div className="w-full flex items-center justify-between mb-6 relative z-10 pointer-events-none">
+                  <div className="w-12 h-12 shrink-0 rounded-xl flex items-center justify-center bg-emerald-500/10 border border-emerald-500/20 [&>svg]:w-6 [&>svg]:h-6 [&>svg]:text-emerald-400" aria-hidden="true">
+                    {feat.icon}
+                  </div>
+                  <span className="text-xs font-mono text-zinc-500">0{featureNum}</span>
                 </div>
                 
                 <div className="relative z-10 flex-1 flex flex-col pointer-events-none">
                   {isDuplicate ? (
-                    <p className="text-lg md:text-xl font-bold mb-2 md:mb-3 text-zinc-100 tracking-tight">{feat.title}</p>
+                    <p className="text-base md:text-lg font-bold mb-2 text-zinc-100 tracking-tight">{feat.title}</p>
                   ) : (
-                    <h3 className="text-lg md:text-xl font-bold mb-2 md:mb-3 text-zinc-100 tracking-tight">{feat.title}</h3>
+                    <h3 className="text-base md:text-lg font-bold mb-2 text-zinc-100 tracking-tight">{feat.title}</h3>
                   )}
-                  <p className="font-light text-zinc-400 text-xs md:text-sm leading-relaxed">{feat.desc}</p>
+                  <p className="font-normal text-zinc-400 text-xs md:text-sm leading-relaxed">{feat.desc}</p>
                 </div>
               </div>
             );
