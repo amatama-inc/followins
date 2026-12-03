@@ -50,3 +50,6 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# internal enterprise documentation (kept local-only for public repo)
+/documentation/
