@@ -144,7 +144,8 @@ export default function PrivacySection() {
                   <div className="w-3 h-3 rounded-full bg-amber-500"></div>
                   <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
                 </div>
-                <div className="mx-auto text-zinc-500 text-xs font-semibold tracking-wider font-sans select-none">
+                <div className="mx-auto text-emerald-400 text-xs font-semibold tracking-wider font-mono select-none flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
                   engine.sh
                 </div>
               </div>

@@ -7,20 +7,21 @@ export default function Footer() {
   const { t, language } = useLanguage();
   
   return (
-    <footer className="w-full mt-auto bg-zinc-900 border-t border-zinc-800 pt-8 pb-28 md:pb-36 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+    <footer className="w-full mt-auto bg-zinc-950 border-t border-zinc-800 pt-10 pb-24 md:pb-28 relative overflow-hidden">
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
       
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-[100px] relative z-10">
         <div className="flex flex-col lg:flex-row justify-between items-center gap-8 border-b border-zinc-800 pb-8">
           
           {/* Logo & Slogan */}
           <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-            <img src="/logo.png" alt="Followins Logo" className="w-12 h-12 object-contain" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="Followins Logo" width={44} height={44} className="w-11 h-11 object-contain" />
             <div>
-              <span className="font-bold text-2xl tracking-tight text-white font-mono block">
+              <span className="font-bold text-xl tracking-tight text-white font-mono block">
                 FOLLOWINS
               </span>
-              <p className="text-zinc-400 font-light text-sm mt-1">
+              <p className="text-zinc-400 font-normal text-sm mt-1">
                 {t('footerText')}
               </p>
             </div>
