@@ -486,15 +486,16 @@ export default function UserTable({ unfollowers, fans, mutuals, ownerUsername, i
         )}
 
         {!isPremium && totalHidden > 0 && (
-          <div className="mt-12 text-center p-5 sm:p-8 md:p-10 bg-white border border-zinc-200 rounded-2xl md:rounded-3xl relative overflow-hidden z-10 shadow-lg">
-            <Lock className="mx-auto text-zinc-400 mb-4 opacity-80" size={48} />
+          <div className="mt-10 text-center p-6 sm:p-8 md:p-10 bg-zinc-50 border border-zinc-200 rounded-2xl relative overflow-hidden z-10">
+            <Lock className="mx-auto text-zinc-400 mb-4" size={40} aria-hidden="true" />
             <h4 className="text-2xl sm:text-fluid-h2 font-black font-mono text-zinc-900 mb-3 tracking-tight leading-tight break-words">{t('hiddenNames1')} <span className="text-teal-600">{formatCompactNumber(totalHidden)}</span> {t('hiddenNames2')}</h4>
-            <p className="text-sm sm:text-fluid-p text-zinc-600 font-light max-w-2xl mx-auto mb-8 leading-relaxed" dangerouslySetInnerHTML={{ __html: t('hiddenDesc') }} />
+            <p className="text-sm sm:text-fluid-p text-zinc-600 font-normal max-w-2xl mx-auto mb-7 leading-relaxed" dangerouslySetInnerHTML={{ __html: t('hiddenDesc') }} />
             <button 
+              type="button"
               onClick={() => setIsModalOpen(true)}
-              className="w-full sm:w-auto px-4 py-3 sm:px-8 sm:py-4 bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl font-medium shadow-sm transition-colors text-base sm:text-lg flex items-center justify-center gap-2 sm:gap-3 mx-auto"
+              className="w-full sm:w-auto px-5 py-3 sm:px-8 sm:py-3.5 bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 rounded-xl font-semibold transition-colors text-sm sm:text-base flex items-center justify-center gap-2 sm:gap-2.5 mx-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              <Lock size={18} className="sm:w-5 sm:h-5 shrink-0" />
+              <Lock size={18} className="shrink-0" aria-hidden="true" />
               <span>{t('unlockAll')}</span>
             </button>
           </div>

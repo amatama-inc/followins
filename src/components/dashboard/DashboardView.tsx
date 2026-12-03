@@ -114,13 +114,13 @@ export default function DashboardView({
   return (
     <div className="w-full px-4 md:px-8 lg:px-[100px] pt-8 pb-12 md:pb-20 max-w-[1400px] mx-auto flex flex-col xl:flex-row gap-6 items-start">
       <div className="flex-1 w-full flex flex-col gap-5 items-center min-w-0">
-        <div className="w-full flex flex-wrap gap-4 justify-between items-center mb-2 print:hidden">
+        <div className="w-full flex flex-wrap gap-3 justify-between items-center mb-1 print:hidden">
           <button
             type="button"
             onClick={onBackHome}
-            className="flex items-center gap-2 text-zinc-500 hover:text-zinc-900 font-medium transition-colors bg-white px-4 py-2 rounded-lg border border-zinc-200 shadow-sm hover:shadow"
+            className="flex items-center gap-2 text-xs sm:text-sm text-zinc-600 hover:text-zinc-900 font-medium transition-colors bg-white px-3.5 py-2 rounded-xl border border-zinc-200 hover:border-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             {isId ? 'Kembali ke Beranda' : 'Back to Home'}
           </button>
 
@@ -138,36 +138,38 @@ export default function DashboardView({
               type="button"
               onClick={handleExportBackup}
               title={isId ? 'Ekspor Backup Lokal (.followins.json)' : 'Export Local Backup (.followins.json)'}
-              className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-900 bg-white px-3 py-2 rounded-lg border border-zinc-200 shadow-sm transition-colors"
+              className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-900 bg-white px-3 py-2 rounded-xl border border-zinc-200 hover:border-zinc-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{isId ? 'Backup' : 'Backup'}</span>
             </button>
             <button
               type="button"
               onClick={() => importInputRef.current?.click()}
               title={isId ? 'Impor Backup Lokal (.followins.json)' : 'Import Local Backup (.followins.json)'}
-              className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-900 bg-white px-3 py-2 rounded-lg border border-zinc-200 shadow-sm transition-colors"
+              className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-900 bg-white px-3 py-2 rounded-xl border border-zinc-200 hover:border-zinc-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              <Upload className="w-3.5 h-3.5" />
+              <Upload className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{isId ? 'Pulihkan' : 'Restore'}</span>
             </button>
 
-            <div className="flex bg-white p-1 rounded-lg border border-zinc-200 shadow-sm">
+            <div className="flex bg-zinc-100 p-1 rounded-xl border border-zinc-200">
               <button
                 type="button"
+                aria-pressed={accountMode === 'public'}
                 onClick={() => setAccountMode('public')}
-                className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-colors ${accountMode === 'public' ? 'bg-zinc-100 text-zinc-900 shadow-inner' : 'text-zinc-500 hover:text-zinc-700'}`}
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${accountMode === 'public' ? 'bg-white text-zinc-900 border border-zinc-200' : 'text-zinc-500 hover:text-zinc-800'}`}
               >
-                <Globe className="w-3.5 h-3.5 inline mr-1.5" />
+                <Globe className="w-3.5 h-3.5 inline mr-1.5" aria-hidden="true" />
                 {isId ? 'Mode Publik' : 'Public Mode'}
               </button>
               <button
                 type="button"
+                aria-pressed={accountMode === 'private'}
                 onClick={() => setAccountMode('private')}
-                className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-colors ${accountMode === 'private' ? 'bg-zinc-100 text-zinc-900 shadow-inner' : 'text-zinc-500 hover:text-zinc-700'}`}
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${accountMode === 'private' ? 'bg-white text-zinc-900 border border-zinc-200' : 'text-zinc-500 hover:text-zinc-800'}`}
               >
-                <Lock className="w-3.5 h-3.5 inline mr-1.5" />
+                <Lock className="w-3.5 h-3.5 inline mr-1.5" aria-hidden="true" />
                 {isId ? 'Mode Private' : 'Private Mode'}
               </button>
             </div>
@@ -175,31 +177,35 @@ export default function DashboardView({
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 lg:gap-6 pb-6 bg-white border border-zinc-200 rounded-xl p-6 md:p-8 shadow-sm"
+          className="w-full flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 lg:gap-6 bg-white border border-zinc-200 rounded-2xl p-6 md:p-8"
         >
           <div>
-            <h2 className="text-fluid-h2 font-black text-zinc-900 tracking-tight">
+            <div className="inline-flex items-center gap-2 text-xs font-mono text-zinc-500 mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+              <span>{isId ? 'Analisis Lokal' : 'Local Analysis'}</span>
+            </div>
+            <h2 className="text-fluid-h2 font-black text-zinc-900 tracking-[-0.02em] leading-tight">
               {result.ownerUsername ? `@${result.ownerUsername}` : t('summaryTitle')}
             </h2>
-            <p className="text-xl text-zinc-600 font-light mt-4">
+            <p className="text-sm md:text-base text-zinc-600 font-normal mt-2">
               {result.ownerUsername ? `${t('summaryTitle')} • ${t('summaryDesc')}` : t('summaryDesc')}
             </p>
           </div>
-          <div className="flex w-full lg:w-auto gap-2 md:gap-3 flex-col sm:flex-row print:hidden mt-2 lg:mt-0">
+          <div className="flex w-full lg:w-auto gap-2.5 flex-col sm:flex-row print:hidden">
             <button
               type="button"
               onClick={onOpenPdfModal}
-              className="w-full sm:w-auto px-4 lg:px-6 py-2.5 lg:py-3 text-xs lg:text-sm font-medium rounded-lg border border-zinc-200 hover:bg-zinc-50 transition-colors shadow-sm flex items-center justify-center gap-1.5 lg:gap-2 whitespace-nowrap"
+              className="w-full sm:w-auto px-4 lg:px-5 py-2.5 text-xs lg:text-sm font-semibold text-zinc-700 hover:text-zinc-900 rounded-xl border border-zinc-200 hover:bg-zinc-50 transition-colors flex items-center justify-center gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="w-4 h-4" aria-hidden="true" />
               {isId ? 'Simpan PDF' : 'Save PDF'}
             </button>
             <button
               type="button"
               onClick={onResetApp}
-              className="w-full sm:w-auto px-4 lg:px-8 py-2.5 lg:py-3 text-xs lg:text-sm font-medium rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 transition-colors shadow-sm whitespace-nowrap flex items-center justify-center"
+              className="w-full sm:w-auto px-5 lg:px-6 py-2.5 text-xs lg:text-sm font-semibold rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors whitespace-nowrap flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               {t('checkAnotherBtn')}
             </button>
