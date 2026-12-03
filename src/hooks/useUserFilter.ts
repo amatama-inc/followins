@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { deobfuscate } from '@/utils/crypto';
 
-interface UseUserFilterProps {
+export interface UseUserFilterProps {
   currentList: string[];
   labels: Record<string, string>;
   labelFilter: string;
@@ -10,7 +10,21 @@ interface UseUserFilterProps {
   currentTotalCount: number;
 }
 
-export function useUserFilter({
+export function applyLabelFilter(
+  list: string[],
+  labels: Record<string, string>,
+  labelFilter: string
+): string[] {
+  if (labelFilter === 'unlabeled') {
+    return list.filter((u) => !labels[u]);
+  }
+  if (labelFilter !== 'all') {
+    return list.filter((u) => labels[u] === labelFilter);
+  }
+  return list;
+}
+
+export function filterAndSortUsers({
   currentList,
   labels,
   labelFilter,
@@ -18,57 +32,55 @@ export function useUserFilter({
   sortBy,
   currentTotalCount,
 }: UseUserFilterProps) {
-  const applyLabelFilter = (list: string[]) => {
-    if (labelFilter === 'unlabeled') {
-      return list.filter(u => !labels[u]);
-    } else if (labelFilter !== 'all') {
-      return list.filter(u => labels[u] === labelFilter);
-    }
-    return list;
-  };
-
-  const filteredList = useMemo(() => {
-    let list = applyLabelFilter([...currentList]);
-    if (searchQuery.trim() !== '') {
-      const q = searchQuery.toLowerCase();
-      list = list.filter(u => deobfuscate(u).toLowerCase().includes(q));
-    }
-    return list;
-  }, [currentList, labels, labelFilter, searchQuery]);
-
-  const realFilteredCount = useMemo(() => {
-    if (searchQuery.trim() === '') {
-      if (labelFilter === 'all') return currentTotalCount;
-      if (labelFilter === 'unlabeled') {
-        const labeledCount = Object.keys(labels).length;
-        return Math.max(0, currentTotalCount - labeledCount);
-      }
-      return currentList.filter(u => labels[u] === labelFilter).length;
-    }
-    
-    const list = applyLabelFilter([...currentList]);
+  let filteredList = applyLabelFilter([...currentList], labels, labelFilter);
+  if (searchQuery.trim() !== '') {
     const q = searchQuery.toLowerCase();
-    let matches = 0;
-    for (let i = 0; i < list.length; i++) {
-      if (deobfuscate(list[i]).toLowerCase().includes(q)) matches++;
-    }
-    return matches;
-  }, [currentList, labels, labelFilter, searchQuery, currentTotalCount]);
+    filteredList = filteredList.filter((u) => deobfuscate(u).toLowerCase().includes(q));
+  }
 
-  const displayList = useMemo(() => {
-    const listToSort = [...filteredList];
-    
-    if (sortBy === 'asc') {
-      listToSort.sort((a, b) => deobfuscate(a).localeCompare(deobfuscate(b)));
-    } else if (sortBy === 'desc') {
-      listToSort.sort((a, b) => deobfuscate(b).localeCompare(deobfuscate(a)));
+  let realFilteredCount: number;
+  if (searchQuery.trim() === '') {
+    if (labelFilter === 'all') {
+      realFilteredCount = currentTotalCount;
+    } else if (labelFilter === 'unlabeled') {
+      const labeledCount = Object.keys(labels).length;
+      realFilteredCount = Math.max(0, currentTotalCount - labeledCount);
     } else {
-      // eslint-disable-next-line react-hooks/purity
-      listToSort.sort(() => 0.5 - Math.random());
+      realFilteredCount = currentList.filter((u) => labels[u] === labelFilter).length;
     }
-    
-    return listToSort.map(deobfuscate);
-  }, [filteredList, sortBy]);
+  } else {
+    realFilteredCount = filteredList.length;
+  }
 
-  return { filteredList, realFilteredCount, displayList };
+  const listToSort = [...filteredList];
+  if (sortBy === 'asc') {
+    listToSort.sort((a, b) => deobfuscate(a).localeCompare(deobfuscate(b)));
+  } else if (sortBy === 'desc') {
+    listToSort.sort((a, b) => deobfuscate(b).localeCompare(deobfuscate(a)));
+  } else {
+    listToSort.sort(() => 0.5 - Math.random());
+  }
+
+  return {
+    filteredList,
+    realFilteredCount,
+    displayList: listToSort.map(deobfuscate),
+  };
+}
+
+export function useUserFilter(props: UseUserFilterProps) {
+  const { currentList, labels, labelFilter, searchQuery, sortBy, currentTotalCount } = props;
+
+  return useMemo(
+    () =>
+      filterAndSortUsers({
+        currentList,
+        labels,
+        labelFilter,
+        searchQuery,
+        sortBy,
+        currentTotalCount,
+      }),
+    [currentList, labels, labelFilter, searchQuery, sortBy, currentTotalCount]
+  );
 }
