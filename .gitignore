@@ -50,3 +50,25 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# local debug logs
+*.log
+
+# internal enterprise documentation (kept local-only for public repo)
+/documentation/
+
+# local AI agent & design system kit tooling
+/.agents/
+/.claude/
+/GEMINI.md
+/accessibility/
+/components/
+/content/
+/design-systems/
+/examples/
+/frameworks/
+/scripts/
+/taste/
+/templates/
+/tokens/
+/workflows/
