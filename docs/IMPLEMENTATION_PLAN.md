@@ -56,11 +56,14 @@ Rencana eksekusi langkah demi langkah untuk membangun Minimum Viable Product (MV
 - [x] **Server-Side Rate Limiting (Cloudflare KV):** Memblokir IP *spammer* (maks 60 *request*/menit).
 - [x] **Anti-Bot (Cloudflare Turnstile):** Tantangan keamanan *CAPTCHA* transparan di `ZipUploader.tsx`.
 - [x] **Sistem Monetisasi 2 Pilihan & UI Pricing:** Membangun *Pricing Section* (Premium vs Premium+) dan *Paywall Modal*, mendukung model bisnis langganan dan "Jual Putus".
-- [x] **Otomatisasi CI/CD & QA:** Pemindaian keamanan (Gitleaks) dan pengujian E2E (Playwright) di GitHub Actions.
+- [x] **Otomatisasi CI/CD & QA:** Pemindaian keamanan (Gitleaks & `npm audit`), ESLint, TypeScript *typecheck*, pengujian *Unit Test* (Vitest di `src/__tests__/`), dan pengujian E2E (Playwright) di GitHub Actions (`.github/workflows/ci.yml`).
 - [x] **Distribusi Multi-Platform:** Dukungan PWA & Aplikasi Mobile Android Native via Capacitor.
-- [x] **Optimasi Konversi & SEO:** Meta OG Tags, Sitemap dinamis, dan robots.txt.
-- [ ] **Isolasi Komputasi JSZip (Web Worker):** Memindahkan proses ekstraksi file raksasa (JSZip) ke latar belakang (*background thread*) untuk mencegah *browser freezing* pada perangkat *mobile*.
-- [ ] **Kriptografi API Lisensi Premium:** Menerapkan sistem pertukaran Kunci Dekripsi (*Decryption Key*) via Cloudflare KV untuk mencegah pembobolan premium (*bypassing*) menggunakan `Inspect Element` (Anti-F12).
+- [x] **Optimasi Konversi & SEO:** Metadata terpusat (`src/lib/seo.ts`), generator gambar dinamis (`opengraph-image.tsx`, `twitter-image.tsx`), *Sitemap* dinamis, dan `robots.txt`.
+- [x] **Isolasi Komputasi JSZip (Web Worker):** Memindahkan proses ekstraksi file raksasa (JSZip) ke latar belakang (*background thread*) melalui `src/workers/instagramParser.worker.ts` dan `src/utils/parseZipWorker.ts`.
+- [x] **Kriptografi API Lisensi Premium:** Implementasi enkripsi Web Crypto AES-256-GCM (`src/utils/aesCrypto.ts`), `src/utils/licenseStore.ts`, dan endpoint `/api/license/verify` yang mengembalikan `decryptionSalt` dengan batas perangkat (1 perangkat Premium, 3 perangkat Premium+) via Cloudflare `LICENSE_KV`.
+- [x] **Infrastruktur Payment Gateway QRIS Midtrans (Sandbox/Live Feature Flag):** Implementasi `/api/checkout` (Midtrans `/v2/charge` + Turnstile + mode simulasi) dan `/api/webhooks/payment` (verifikasi SHA-512 `timingSafeEqual`, *idempotency*, pembuatan lisensi otomatis, dan pengiriman email via Resend) yang dikontrol oleh `src/utils/featureFlags.ts`.
+- [x] **Proteksi Anti "Zip Bomb" & Deteksi Format HTML:** Batas keamanan ekstraksi 500 MB (`MAX_UNCOMPRESSED_BYTES`, galat `ZIP_BOMB_DETECTED`) serta deteksi arsip HTML (`INVALID_FORMAT_HTML`) yang otomatis memicu panduan 4 langkah di `HtmlFormatModal.tsx`.
+- [x] **Peningkatan Aksesibilitas, UX & Arsitektur Modular (v0.2.0):** Pemisahan `DashboardView.tsx` & `HomeClient.tsx`, komponen `CustomSelect.tsx` (pengganti `<select>` bawaan), `useFocusTrap.ts`, `ToastContext.tsx`, `InAppBrowserBanner.tsx`, custom hooks (`useFollowinsSession`, `useZipAnalysis`), dan dataset demo (`src/data/demoDataset.ts`).
 
 ## Tahap 6: Peta Jalan Masa Depan (Future Roadmap - Backlog)
 *(Sinkronisasi dari PRD Bagian 4: Fitur ditunda untuk iterasi pasca-MVP)*
@@ -70,7 +73,7 @@ Rencana eksekusi langkah demi langkah untuk membangun Minimum Viable Product (MV
 - [ ] "Super Fans" Leaderboard.
 
 **Monetisasi & Bisnis:**
-- [ ] Integrasi Payment Gateway Otomatis (QRIS Midtrans/Xendit).
+- [ ] Aktivasi Kredensial Produksi Payment Gateway (Midtrans Live, `NEXT_PUBLIC_ENABLE_PAYMENTS=true`, & *binding* Cloudflare `LICENSE_KV`).
 
 **Infrastruktur & Keamanan:**
 - [ ] Otomatisasi Pemasaran Email (Mailing List).
@@ -79,7 +82,6 @@ Rencana eksekusi langkah demi langkah untuk membangun Minimum Viable Product (MV
 **Fitur Lanjutan (Inkubasi Baru):**
 - [ ] Fitur "Followins Wrapped" (Generator gambar vertikal untuk IG Story).
 - [ ] Sistem Referal / Kode Undangan (Terintegrasi Cloudflare KV).
-- [ ] Deteksi Dini & Pencegahan Serangan "Zip Bomb" (Auto-Abort batas RAM).
 - [ ] *True Offline Mode* (Penyimpanan statis penuh di *Cache* Service Worker PWA).
 - [ ] Fitur "Time-Machine" (Komparasi Historis via IndexedDB).
 - [ ] Gamifikasi Skor Akun (Sistem *Scoring Engine*).
