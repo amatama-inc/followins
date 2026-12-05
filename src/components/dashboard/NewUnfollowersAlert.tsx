@@ -14,7 +14,7 @@ interface NewUnfollowersAlertProps {
 }
 
 export default function NewUnfollowersAlert({ newUnfollowers, kutuLoncat, isFirstScan = false, accountMode = 'public' }: NewUnfollowersAlertProps) {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const [expanded, setExpanded] = useState(false);
 
   if (isFirstScan) {

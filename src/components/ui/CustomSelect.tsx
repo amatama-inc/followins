@@ -190,9 +190,6 @@ export default function CustomSelect({
     ? 'bg-zinc-900 border-zinc-700 text-zinc-100 shadow-2xl'
     : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-100 shadow-xl';
 
-  // Track group headers inline while preserving flat option indices
-  let lastGroup: string | undefined;
-
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       {name && <input type="hidden" name={name} value={value} />}
@@ -231,8 +228,8 @@ export default function CustomSelect({
           className={`absolute left-0 right-0 mt-1.5 z-50 max-h-60 overflow-y-auto rounded-xl border py-1 custom-scrollbar ${menuClasses}`}
         >
           {options.map((opt, idx) => {
-            const showGroupHeader = opt.group && opt.group !== lastGroup;
-            if (opt.group) lastGroup = opt.group;
+            const prevGroup = idx > 0 ? options[idx - 1]?.group : undefined;
+            const showGroupHeader = Boolean(opt.group && opt.group !== prevGroup);
             const isSelected = opt.value === value;
             const isActive = idx === activeIndex;
 

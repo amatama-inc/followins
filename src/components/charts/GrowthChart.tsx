@@ -112,7 +112,7 @@ export default function GrowthChart({ data }: GrowthChartProps) {
         following: monthlyMap[m]?.following > 0 ? monthlyMap[m].following : undefined
       }));
     }
-  }, [data, viewMode, selectedYear, customStart, customEnd, MONTHS, t]);
+  }, [data, viewMode, selectedYear, customStart, customEnd, MONTHS]);
 
   const getDescription = () => {
     if (viewMode === 'monthly') return `${t('growthDescMonthly')} ${selectedYear}`;
@@ -194,7 +194,11 @@ export default function GrowthChart({ data }: GrowthChartProps) {
         </div>
       }
     >
-      <div className="h-72 md:h-96 w-full relative z-10 flex items-center justify-center">
+      <div
+        role="img"
+        aria-label={`${t('growthTitle')}: ${getDescription()}`}
+        className="h-72 md:h-96 w-full relative z-10 flex items-center justify-center"
+      >
         {chartData.length === 0 ? (
           <div className="flex flex-col items-center justify-center text-center p-6 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50 w-full h-full">
             <BarChart3 className="w-10 h-10 text-zinc-400 mb-3" aria-hidden="true" />

@@ -59,7 +59,11 @@ export default function RelationshipPieChart({ unfollowers, fans, mutuals }: Rel
         </p>
       </div>
       
-      <div className="h-64 md:h-72 lg:h-80 w-full flex justify-center items-center relative z-10 mt-4 lg:mt-0">
+      <div
+        role="img"
+        aria-label={`${t('relTitle')}: ${unfollowers} ${t('relNotFollowBack')}, ${mutuals} ${t('relMutual')}, ${fans} ${t('relFans')}`}
+        className="h-64 md:h-72 lg:h-80 w-full flex justify-center items-center relative z-10 mt-4 lg:mt-0"
+      >
         {filteredData.length === 0 ? (
           <div className="flex flex-col items-center justify-center text-center p-6 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50 w-full h-full">
             <PieChartIcon className="w-10 h-10 text-zinc-400 mb-3" aria-hidden="true" />

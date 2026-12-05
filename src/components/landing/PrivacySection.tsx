@@ -64,13 +64,13 @@ export default function PrivacySection() {
   };
 
   return (
-    <section ref={sectionRef} className="w-full py-8 md:py-20 relative z-10">
+    <section id="privacy" aria-labelledby="privacy-heading" ref={sectionRef} className="w-full py-8 md:py-20 relative z-10 scroll-mt-24">
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-[100px]">
         <div className="flex flex-col lg:flex-row items-stretch bg-white border border-zinc-200 rounded-3xl overflow-hidden shadow-sm relative">
 
           <div className="w-full lg:w-1/2 p-8 md:p-12 border-b lg:border-b-0 lg:border-r border-zinc-200 relative z-10">
 
-            <h2 className="text-fluid-h2 font-black mb-6 tracking-tight text-zinc-900 leading-tight">
+            <h2 id="privacy-heading" className="text-fluid-h2 font-black mb-6 tracking-tight text-zinc-900 leading-tight">
               {t('privacyTitle')}
             </h2>
             <p className="text-fluid-subtitle text-zinc-600 font-light mb-12 leading-relaxed">

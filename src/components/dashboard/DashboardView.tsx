@@ -2,8 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Globe, Lock, Printer, Zap, Download, Upload } from 'lucide-react';
-import { useRef } from 'react';
+import { ArrowLeft, ArrowUp, Globe, Lock, Printer, Zap, Download, Upload, LayoutGrid, BarChart3, Users } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 import { ParseResult } from '@/utils/instagramParser';
@@ -53,9 +53,10 @@ export default function DashboardView({
   onUnlock,
   onBackupImported,
 }: DashboardViewProps) {
-  const { t, language } = useLanguage();
+  const { t, language, formatCompactNumber } = useLanguage();
   const { showToast } = useToast();
   const importInputRef = useRef<HTMLInputElement>(null);
+  const [activeSection, setActiveSection] = useState<'all' | 'accounts' | 'analytics'>('all');
   const isId = language === 'id';
 
   const handleExportBackup = async () => {
@@ -212,8 +213,63 @@ export default function DashboardView({
           </div>
         </motion.div>
 
-        <div className="w-full flex justify-center pb-2">
+        <div className="w-full flex justify-center pb-1">
           <DummyAd variant="in-feed" className="!my-0 max-w-full" />
+        </div>
+
+        {/* Sticky Dashboard View Switcher (Eliminates mobile scroll wall to reach accounts) */}
+        <div
+          role="tablist"
+          aria-label={isId ? 'Tampilan dashboard' : 'Dashboard view'}
+          className="w-full sticky top-16 md:top-[72px] z-30 bg-zinc-50 py-2 print:hidden"
+        >
+          <div className="flex items-center gap-1.5 p-1 bg-white border border-zinc-200 rounded-xl overflow-x-auto hide-scrollbar">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSection === 'all'}
+              onClick={() => setActiveSection('all')}
+              className={`flex-1 min-w-max inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                activeSection === 'all'
+                  ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950'
+                  : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+              }`}
+            >
+              <LayoutGrid className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{isId ? 'Semua' : 'Overview'}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSection === 'accounts'}
+              onClick={() => setActiveSection('accounts')}
+              className={`flex-1 min-w-max inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                activeSection === 'accounts'
+                  ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950'
+                  : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+              }`}
+            >
+              <Users className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{isId ? 'Daftar Akun' : 'Accounts'}</span>
+              <span className={`font-mono text-[11px] px-1.5 py-0.5 rounded-md ${activeSection === 'accounts' ? 'bg-white/20 dark:bg-zinc-900/15' : 'bg-zinc-100 text-zinc-600'}`}>
+                {formatCompactNumber(result.totalUnfollowersCount || result.unfollowers.length)}
+              </span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSection === 'analytics'}
+              onClick={() => setActiveSection('analytics')}
+              className={`flex-1 min-w-max inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                activeSection === 'analytics'
+                  ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950'
+                  : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+              }`}
+            >
+              <BarChart3 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{isId ? 'Grafik & Tren' : 'Analytics'}</span>
+            </button>
+          </div>
         </div>
 
         <NewUnfollowersAlert
@@ -228,20 +284,20 @@ export default function DashboardView({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="w-full bg-white bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 dark-no-gradient p-6 md:p-8 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between shadow-sm gap-6 print:hidden relative overflow-hidden"
+            className="w-full bg-white bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 dark-no-gradient p-6 md:p-8 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 print:hidden relative overflow-hidden"
           >
-            <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+            <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none" aria-hidden="true">
               <Zap className="w-32 h-32 text-blue-600" />
             </div>
             <div className="relative z-10">
-              <h3 className="font-bold text-2xl tracking-tight mb-2 flex items-center gap-3 text-blue-900 dark-title">
-                <span className="flex h-3 w-3 relative">
+              <h3 className="font-bold text-xl md:text-2xl tracking-tight mb-2 flex items-center gap-3 text-blue-900 dark-title">
+                <span className="flex h-3 w-3 relative" aria-hidden="true">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-3 w-3 bg-blue-600"></span>
                 </span>
                 {isId ? 'Mode Demo' : 'Demo Mode'}
               </h3>
-              <p className="text-base text-blue-700 dark-desc">
+              <p className="text-sm md:text-base text-blue-700 dark-desc">
                 {isId
                   ? 'Ini adalah contoh data acak. Unggah file ZIP Anda sendiri untuk melihat data asli.'
                   : 'This is sample data. Upload your own ZIP file to see real insights.'}
@@ -250,14 +306,14 @@ export default function DashboardView({
             <button
               type="button"
               onClick={onResetApp}
-              className="relative z-10 px-6 py-3 bg-white hover:bg-blue-50 border border-blue-200 text-blue-700 dark-button-blue font-medium rounded-xl transition-colors shrink-0 shadow-sm"
+              className="relative z-10 px-5 py-2.5 bg-white hover:bg-blue-50 border border-blue-200 text-blue-700 dark-button-blue font-semibold text-sm rounded-xl transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               {isId ? 'Unggah File Saya' : 'Upload My File'}
             </button>
           </motion.div>
         )}
 
-        <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} className="w-full">
+        <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} className="w-full">
           <MetricCards
             unfollowers={result.totalUnfollowersCount || result.unfollowers.length}
             fans={result.totalFansCount || result.fans.length}
@@ -266,68 +322,94 @@ export default function DashboardView({
           />
         </motion.div>
 
-        <div className="w-full flex flex-col md:flex-row gap-5 items-stretch">
-          <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: "-50px" }} className="w-full md:w-1/2 flex">
-            <RelationshipPieChart
-              unfollowers={result.totalUnfollowersCount || result.unfollowers.length}
-              fans={result.totalFansCount || result.fans.length}
-              mutuals={mutualsCount}
-            />
-          </motion.div>
+        {(activeSection === 'all' || activeSection === 'analytics') && (
+          <>
+            {/* Asymmetric 12-column Band: Breakdown (5) + Mutuals (7) */}
+            <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+              <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} className="md:col-span-5 flex">
+                <RelationshipPieChart
+                  unfollowers={result.totalUnfollowersCount || result.unfollowers.length}
+                  fans={result.totalFansCount || result.fans.length}
+                  mutuals={mutualsCount}
+                />
+              </motion.div>
 
-          <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: "-50px" }} className="w-full md:w-1/2 flex">
-            <MutualStats data={result.mutualStats} />
-          </motion.div>
+              <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} className="md:col-span-7 flex">
+                <MutualStats data={result.mutualStats} />
+              </motion.div>
+            </div>
+
+            <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} className="w-full">
+              <GrowthChart data={result.timeline} />
+            </motion.div>
+
+            <div className="w-full flex justify-center py-2">
+              <DummyAd variant="in-feed" className="!my-0 max-w-full" />
+            </div>
+
+            {/* Asymmetric 12-column Band: Account Health (5) + Oldest Loyal Followers (7) */}
+            <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+              <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} className="md:col-span-5 flex">
+                <AccountHealthRatio
+                  followers={result.followersCount}
+                  following={result.followingCount}
+                />
+              </motion.div>
+
+              <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} className="md:col-span-7 flex">
+                <LoyalFollowers data={result.oldestFollowers} accountMode={accountMode} />
+              </motion.div>
+            </div>
+
+            {/* Asymmetric 12-column Band: Cohort (7) + Seasonality Radar (5) */}
+            <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+              <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} className="lg:col-span-7 flex">
+                <CohortChart data={result.cohortData} />
+              </motion.div>
+              <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} className="lg:col-span-5 flex">
+                <SeasonalityRadar data={result.timeline} />
+              </motion.div>
+            </div>
+          </>
+        )}
+
+        {(activeSection === 'all' || activeSection === 'accounts') && (
+          <>
+            <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} className="w-full">
+              <PendingRequests data={result.pendingRequests} />
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} className="w-full">
+              <UserTable
+                unfollowers={result.unfollowers}
+                fans={result.fans}
+                mutuals={result.mutuals}
+                ownerUsername={result.ownerUsername || 'my_account'}
+                isPremium={isPremium}
+                onUnlock={onUnlock}
+                totalUnfollowersCount={result.totalUnfollowersCount || result.unfollowers.length}
+                totalFansCount={result.totalFansCount || result.fans.length}
+                totalMutualsCount={result.totalMutualsCount || result.mutuals.length}
+                accountMode={accountMode}
+              />
+            </motion.div>
+          </>
+        )}
+
+        {/* Purposeful End-of-Dashboard Bar */}
+        <div className="w-full pt-4 flex items-center justify-between border-t border-zinc-200 text-xs text-zinc-500 print:hidden">
+          <span className="font-mono">
+            {isId ? '100% diproses lokal di browser' : '100% processed locally in-browser'}
+          </span>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-zinc-200 text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+            {isId ? 'Kembali ke Atas' : 'Back to Top'}
+          </button>
         </div>
-
-        <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} className="w-full">
-          <GrowthChart data={result.timeline} />
-        </motion.div>
-
-        <div className="w-full flex justify-center py-2">
-          <DummyAd variant="in-feed" className="!my-0 max-w-full" />
-        </div>
-
-        <div className="w-full flex flex-col md:flex-row gap-5 items-stretch">
-          <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: "-50px" }} className="w-full md:w-1/2 flex">
-            <AccountHealthRatio
-              followers={result.followersCount}
-              following={result.followingCount}
-            />
-          </motion.div>
-
-          <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: "-50px" }} className="w-full md:w-1/2 flex">
-            <LoyalFollowers data={result.oldestFollowers} accountMode={accountMode} />
-          </motion.div>
-        </div>
-
-        <div className="w-full flex flex-col lg:flex-row gap-5 items-stretch">
-          <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: "-50px" }} className="w-full lg:w-3/5 flex">
-            <CohortChart data={result.cohortData} />
-          </motion.div>
-          <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: "-50px" }} className="w-full lg:w-2/5 flex">
-            <SeasonalityRadar data={result.timeline} />
-          </motion.div>
-        </div>
-
-        <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} className="w-full">
-          <PendingRequests data={result.pendingRequests} />
-        </motion.div>
-
-        <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} className="w-full">
-          <UserTable
-            unfollowers={result.unfollowers}
-            fans={result.fans}
-            mutuals={result.mutuals}
-            ownerUsername={result.ownerUsername || 'my_account'}
-            isPremium={isPremium}
-            onUnlock={onUnlock}
-            totalUnfollowersCount={result.totalUnfollowersCount || result.unfollowers.length}
-            totalFansCount={result.totalFansCount || result.fans.length}
-            totalMutualsCount={result.totalMutualsCount || result.mutuals.length}
-            accountMode={accountMode}
-          />
-        </motion.div>
       </div>
 
       {/* Sidebar Dummy Ad */}

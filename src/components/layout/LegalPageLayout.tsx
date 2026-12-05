@@ -22,7 +22,7 @@ export default function LegalPageLayout({ children }: LegalPageLayoutProps) {
           <DummyAd variant="in-feed" className="!my-0 max-w-full" />
         </div>
 
-        <div className="relative overflow-hidden bg-zinc-900 p-6 md:p-10 rounded-3xl shadow-lg border border-zinc-800 max-w-4xl w-full">
+        <article className="relative overflow-hidden bg-zinc-900 p-6 md:p-10 rounded-3xl shadow-lg border border-zinc-800 max-w-4xl w-full">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
           
           <div className="relative z-10">
@@ -34,7 +34,7 @@ export default function LegalPageLayout({ children }: LegalPageLayoutProps) {
               </Link>
             </div>
           </div>
-        </div>
+        </article>
 
         {/* Ad: Bottom Legal Page (Outside Card) - 2 Baris Iklan */}
         <div className="w-full flex flex-col gap-6 mt-8">
