@@ -1,6 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  ORGANIZATION_NAME,
+  SEO_KEYWORDS,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -12,54 +20,60 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://followins.vercel.app'),
-  title: "Followins | Privacy-First Instagram Tracker",
-  description: "Lacak follower dan unfollower Instagram Anda secara aman (100% Client-Side).",
-  keywords: [
-    "Instagram Tracker",
-    "Unfollowers Instagram",
-    "Instagram Analytics",
-    "Privacy-first tracker",
-    "Lacak Follower",
-    "Cek Unfoll IG",
-    "Client-side tracker",
-    "Instagram unfollowers app",
-    "Siapa yang unfollow IG",
-    "Cek follower IG",
-    "Aplikasi cek unfollowers",
-    "Instagram mutuals tracker",
-    "Instagram fans tracker",
-    "Aman 100% tanpa password",
-    "Lacak Instagram offline",
-    "Cek ghost followers IG",
-    "Instagram growth tracker",
-    "Cara mengetahui siapa yang unfollow di IG",
-    "Who unfollowed me on Instagram",
-    "Safe Instagram tracker",
-    "Track Instagram followers without login",
-    "No password Instagram analytics",
-    "Check Instagram unfollowers",
-    "Instagram follower tracker app",
-    "Instagram non-followers check",
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
   ],
-  authors: [{ name: "Followins Team" }],
-  creator: "Followins Team",
+};
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: {
+    default: DEFAULT_TITLE,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: DEFAULT_DESCRIPTION,
+  keywords: SEO_KEYWORDS,
+  authors: [{ name: `${SITE_NAME} Team`, url: SITE_URL }],
+  creator: ORGANIZATION_NAME,
+  publisher: ORGANIZATION_NAME,
+  category: "technology",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: "Followins | Privacy-First Instagram Tracker",
-    description: "Lacak follower dan unfollower Instagram Anda secara aman (100% Client-Side). Temukan siapa yang tidak follback Anda.",
-    siteName: "Followins",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
     locale: "id_ID",
+    alternateLocale: ["en_US"],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Followins | Privacy-First Instagram Tracker",
-    description: "Lacak follower dan unfollower Instagram Anda secara aman (100% Client-Side). Temukan siapa yang tidak follback Anda.",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
 };
 
@@ -74,14 +88,16 @@ import AdBlockDetector from "@/components/shared/AdBlockDetector";
 import PwaSetup from "@/components/shared/PwaSetup";
 import InAppBrowserBanner from "@/components/shared/InAppBrowserBanner";
 import ContactSupportModal from "@/components/modals/ContactSupportModal";
+import { SiteJsonLd } from "@/components/seo/JsonLd";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="id"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col transition-colors duration-300 overflow-x-hidden w-full relative">
+        <SiteJsonLd />
         <ThemeProvider>
           <LanguageProvider>
             <ToastProvider>

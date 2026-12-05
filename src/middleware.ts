@@ -72,9 +72,9 @@ export const config = {
      * - api (jika kamu punya API terpisah)
      * - _next/static (file statis JavaScript/CSS dari Next.js)
      * - _next/image (gambar yang dioptimasi Next.js)
-     * - favicon.ico (ikon browser)
+     * - favicon.ico, robots.txt, sitemap.xml, manifest.webmanifest, opengraph-image, twitter-image
      * - gambar/aset publik lainnya (svg, png, jpg, dsb)
      */
-    '/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|opengraph-image|twitter-image|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };
