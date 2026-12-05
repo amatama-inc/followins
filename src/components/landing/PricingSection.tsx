@@ -24,6 +24,7 @@ export default function PricingSection() {
   const touchResumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const [isInteracting, setIsInteracting] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -88,7 +89,14 @@ export default function PricingSection() {
           if (touchResumeTimerRef.current) clearTimeout(touchResumeTimerRef.current);
           touchResumeTimerRef.current = setTimeout(() => setIsInteracting(false), 3000);
         }}
-        onScroll={() => setIsInteracting(true)}
+        onScroll={() => {
+          setIsInteracting(true);
+          const el = carouselRef.current;
+          if (el && el.clientWidth > 0) {
+            const idx = Math.round(el.scrollLeft / (el.clientWidth * 0.82));
+            setActiveSlide(Math.min(2, Math.max(0, idx)));
+          }
+        }}
       >
         
         {/* Free Plan */}
@@ -162,13 +170,13 @@ export default function PricingSection() {
           </button>
         </motion.div>
 
-        {/* Premium+ Plan */}
+        {/* Premium+ Plan (spans full width on tablet md: to avoid orphan cell) */}
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.2 }}
-          className="w-[85vw] max-w-[85vw] md:w-auto md:max-w-none snap-center shrink-0 bg-white rounded-3xl border-2 border-teal-600 p-6 lg:p-5 xl:p-8 shadow-xl shadow-teal-500/10 flex flex-col relative overflow-hidden h-full"
+          className="w-[85vw] max-w-[85vw] md:w-auto md:max-w-none md:col-span-2 lg:col-span-1 snap-center shrink-0 bg-white rounded-3xl border-2 border-teal-600 p-6 lg:p-5 xl:p-8 shadow-xl shadow-teal-500/10 flex flex-col relative overflow-hidden h-full"
         >
           <div className="absolute top-4 right-4 lg:top-3 lg:right-3 xl:top-5 xl:right-5 bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 text-xs font-bold px-2 py-1 xl:px-3 rounded-full flex items-center gap-1 border border-teal-200 dark:border-teal-500/30 scale-90 lg:scale-75 xl:scale-100 origin-top-right">
             <Star size={12} className="fill-teal-600 dark:fill-teal-400" aria-hidden="true" /> {language === 'en' ? 'BEST VALUE' : 'PALING UNTUNG'}
@@ -204,6 +212,28 @@ export default function PricingSection() {
           </button>
         </motion.div>
 
+      </div>
+
+      {/* Mobile Carousel Indicator Dots */}
+      <div className="flex md:hidden items-center justify-center gap-2 mt-2" aria-label={language === 'en' ? 'Pricing plans navigation' : 'Navigasi paket harga'}>
+        {['Basic', 'Premium', 'Premium+'].map((label, idx) => (
+          <button
+            key={label}
+            type="button"
+            aria-label={label}
+            aria-current={activeSlide === idx ? 'true' : undefined}
+            onClick={() => {
+              const el = carouselRef.current;
+              if (!el) return;
+              setIsInteracting(true);
+              setActiveSlide(idx);
+              el.scrollTo({ left: idx * (el.clientWidth * 0.85), behavior: 'smooth' });
+            }}
+            className={`h-2.5 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+              activeSlide === idx ? 'w-7 bg-emerald-500' : 'w-2.5 bg-zinc-300 dark:bg-zinc-700'
+            }`}
+          />
+        ))}
       </div>
     </section>
   );

@@ -99,6 +99,18 @@ body {
 .dark .hover\:border-zinc-100:hover { border-color: #3f3f46 !important; }
 .dark .hover\:border-zinc-300:hover { border-color: #52525b !important; }
 
+/* Ensure explicit dark:* utility classes take precedence over legacy exact-match .dark overrides */
+.dark .dark\:bg-zinc-100 { background-color: #f4f4f5 !important; }
+.dark .dark\:hover\:bg-zinc-200:hover { background-color: #e4e4e7 !important; }
+.dark .dark\:bg-zinc-800 { background-color: #27272a !important; }
+.dark .dark\:hover\:bg-zinc-700:hover { background-color: #3f3f46 !important; }
+.dark .dark\:bg-zinc-900 { background-color: #18181b !important; }
+.dark .dark\:bg-zinc-950 { background-color: #09090b !important; }
+.dark .dark\:text-zinc-950 { color: #09090b !important; }
+.dark .dark\:text-zinc-100 { color: #f4f4f5 !important; }
+.dark .dark\:text-zinc-300 { color: #d4d4d8 !important; }
+.dark .dark\:text-zinc-400 { color: #a1a1aa !important; }
+
 /* Hide scrollbar utility */
 .hide-scrollbar {
   -ms-overflow-style: none;

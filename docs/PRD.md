@@ -61,9 +61,9 @@ Followins adalah alat analitik Instagram berbasis web yang mengutamakan privasi 
   - **Skenario:** Ditempatkan tepat pada gerbang tombol unggah *file*. *Turnstile* mengecek perilaku *mouse/touch* pengguna di latar belakang tanpa menyuruh mereka menebak gambar *Trafic Light*.
 
 - **QA Automation & CI/CD Pipeline**
-  - **Konsep:** Robot penjaga *codebase* otomatis berbasis GitHub Actions dan skrip *Playwright/Cypress*.
+  - **Konsep:** Robot penjaga *codebase* otomatis berbasis GitHub Actions yang menjalankan *Secret Scanning* (Gitleaks), *Dependency Audit* (`npm audit`), ESLint, TypeScript *typecheck*, *Unit Testing* (Vitest), dan *E2E Testing* (Playwright).
   - **Tujuan:** Menjamin aplikasi bebas dari *bug* patah fatal saat versi baru diluncurkan dan memastikan kunci rahasia (*API Keys*) tidak bocor ke publik.
-  - **Skenario:** Setiap kali *developer* mengunggah kode baru, robot *Playwright* akan mensimulasikan diri sebagai pengguna (mengunggah ZIP pura-pura dan mengeklik tombol pembayaran) sebelum mengizinkan aplikasi tayang.
+  - **Skenario:** Setiap kali *developer* melakukan *push* atau *pull request* ke `main`, pipeline otomatis memverifikasi logika kriptografi/parser di Vitest dan mensimulasikan alur pengguna di Playwright sebelum mengizinkan rilis.
 
 - **Distribusi Multi-Platform (PWA & Android Native)**
   - **Konsep:** Membungkus web React menjadi aplikasi yang mandiri dan bisa diinstal.
@@ -71,8 +71,8 @@ Followins adalah alat analitik Instagram berbasis web yang mengutamakan privasi 
   - **Infrastruktur:** Menggunakan *Manifest* dan *Service Worker* untuk PWA (Progressive Web App) agar web bisa diunduh ke layar beranda (Homescreen), dan *Capacitor* untuk kompilasi APK Android ke Google Play.
 
 - **Optimasi Konversi & SEO**
-  - **Konsep:** Kode *metadata* di belakang layar (OG Tags, Sitemap dinamis, file `robots.txt`).
-  - **Tujuan:** Memenangkan persaingan halaman 1 di Google Search dan membuat tautan yang dibagikan ke WhatsApp memiliki *thumbnail* (gambar mini) premium, meningkatkan rasio klik (*CTR*).
+  - **Konsep:** Kode *metadata* terpusat (`src/lib/seo.ts`), generator gambar dinamis (`opengraph-image.tsx`, `twitter-image.tsx`), *Sitemap* dinamis, dan file `robots.txt`.
+  - **Tujuan:** Memenangkan persaingan halaman 1 di Google Search dan membuat tautan yang dibagikan ke WhatsApp atau media sosial memiliki *thumbnail* (gambar mini) premium, meningkatkan rasio klik (*CTR*).
 
 - **In-App Support & Email Routing (Resend)**
   - **Konsep:** Formulir pengaduan `ContactSupportModal` langsung dari dalam *dashboard* web.
@@ -85,17 +85,37 @@ Followins adalah alat analitik Instagram berbasis web yang mengutamakan privasi 
   - **Konten Contoh:** Komparasi fitur *(Gratis, Premium Rp 25.000, Premium+ Rp 50.000)* dengan tombol Call-To-Action (CTA) interaktif.
 
 - **Sistem Monetisasi 2 Pilihan (Premium & Premium+)**
-  - **Konsep:** Diferensiasi paket (Tiering). Premium (Rp 25.000) mengunci pengguna hanya di satu *device/username*. Premium+ (Rp 50.000) menggunakan **Kode Lisensi Unik**.
+  - **Konsep:** Diferensiasi paket (Tiering). Premium (Rp 25.000) mengunci pengguna pada 1 perangkat (*device*). Premium+ (Rp 50.000) menggunakan **Kode Lisensi Unik** untuk hingga 3 perangkat (*Cross-Account*).
   - **Tujuan:** Menarik dua target pasar: *Influencer* kecil (paket murah) dan Agensi B2B (paket mahal dengan kebebasan multi-device *Cross-Account*).
-  - **Logika Anti-Pembajakan (Kriptografi):** Limitasi 1-3 *Device ID* menggunakan Cloudflare KV. Untuk mencegah peretasan *Client-Side* via `Inspect Element`, API tidak hanya memvalidasi kode, tetapi mengembalikan *Decryption Key* rahasia untuk membuka gembok data yang disembunyikan.
+  - **Logika Anti-Pembajakan (Kriptografi AES-256-GCM):** Limitasi perangkat menggunakan Cloudflare `LICENSE_KV` (dengan *fallback* memori lokal saat pengembangan) melalui endpoint `/api/license/verify`. Untuk mencegah peretasan *Client-Side* via `Inspect Element`, API mengembalikan `decryptionSalt` rahasia yang dipakai Web Crypto AES-256-GCM (`aesCrypto.ts`) untuk membuka payload data (dengan *fallback* kompatibilitas XOR untuk data lama).
+
+- **Infrastruktur Payment Gateway Otomatis (QRIS Midtrans)**
+  - **Konsep:** Endpoint API `/api/checkout` (integrasi Midtrans `/v2/charge` QRIS + validasi Turnstile) dan `/api/webhooks/payment` (verifikasi tanda tangan SHA-512 dengan `timingSafeEqual`, pengecekan *idempotency*, pembuatan kode lisensi otomatis, serta pengiriman salinan lisensi via Resend).
+  - **Tujuan:** Menghasilkan sistem transaksi otomatis 24/7 dengan mode *sandbox/simulation* aman melalui *feature flag* (`NEXT_PUBLIC_ENABLE_PAYMENTS`) sebelum kredensial produksi diaktifkan.
 
 - **Performa via Web Worker (JSZip Background Thread)**
-  - **Konsep:** Isolasi komputasi RAM berat (*JSZip*) ke inti CPU terpisah (*Web Worker*).
-  - **Tujuan:** Mencegah peramban HP kelas menengah mengalami *freeze* (*lag* parah) saat memproses ZIP ukuran 150MB+.
-  - **Dampak UX:** *Loading screen* tetap lancar mengalir walau di balik layar pemrosesan sedang sangat agresif.
+  - **Konsep:** Isolasi komputasi RAM berat (*JSZip*) ke inti CPU terpisah melalui `instagramParser.worker.ts` dan wrapper `parseZipWorker.ts`.
+  - **Tujuan:** Mencegah peramban HP kelas menengah mengalami *freeze* (*lag* parah) saat memproses ZIP ukuran besar.
+  - **Dampak UX:** *Loading screen* tetap lancar mengalir walau di balik layar pemrosesan sedang berlangsung.
+
+- **Proteksi Keamanan Anti "Zip Bomb" (Auto-Abort)**
+  - **Konsep:** Limitator ukuran ekstraksi di `instagramParser.ts` (`MAX_UNCOMPRESSED_BYTES = 500 MB`). Jika total ukuran tak terkompresi melebihi 500 MB, parser langsung membatalkan proses dengan kode galat `ZIP_BOMB_DETECTED`.
+  - **Tujuan:** Mencegah serangan *Memory Exhaustion* (kehabisan RAM) pada perangkat pengguna.
+
+- **Deteksi Format HTML & Panduan JSON Otomatis (`HtmlFormatModal`)**
+  - **Konsep:** Pemindaian awal arsip ZIP untuk mendeteksi apakah pengguna tidak sengaja mengunduh format HTML (`followers_1.html`/`following.html`) alih-alih JSON (`INVALID_FORMAT_HTML`).
+  - **Tujuan:** Mengurangi rasio kegagalan unggah pengguna awam dengan langsung menampilkan modal panduan visual 4 langkah untuk mengunduh ulang dalam format JSON.
+
+- **Deteksi In-App Browser (`InAppBrowserBanner`)**
+  - **Konsep:** Deteksi *User-Agent* untuk WebView bawaan aplikasi (Instagram, Facebook, TikTok, Line) yang sering memblokir unduhan PDF atau unggahan ZIP besar.
+  - **Tujuan:** Mengarahkan pengguna membuka halaman di Chrome atau Safari lengkap dengan tombol satu klik "Salin Link".
+
+- **Aksesibilitas & Notifikasi Global**
+  - **Konsep:** Komponen dropdown kustom aksesibel (`CustomSelect.tsx` berbasis ARIA combobox/listbox pengganti `<select>` bawaan), *keyboard focus trap* (`useFocusTrap`), dan sistem notifikasi *toast* global (`ToastContext`).
+  - **Tujuan:** Menjamin konsistensi visual lintas platform dan kepatuhan navigasi keyboard penuh.
 
 - **Ekspor Laporan PDF Profesional (White-label)**
-  - **Konsep:** *Generator* laporan PDF/CSV dengan opsi unggah kustom logo.
+  - **Konsep:** *Generator* laporan PDF dengan opsi unggah kustom logo secara 100% *Client-Side* via `@react-pdf/renderer`.
   - **Tujuan:** Alat B2B andalan agar Social Media Manager bisa langsung menyerahkan laporan *Followins* seolah-olah dicetak dari agensi mereka sendiri.
 
 - **Model Bisnis "Jual Putus" (One-Time Audit)**
@@ -124,9 +144,9 @@ Followins adalah alat analitik Instagram berbasis web yang mengutamakan privasi 
 
 ### 4.2. Monetisasi & Sistem Bisnis
 
-- **Integrasi Payment Gateway Otomatis (QRIS Midtrans/Xendit)**
-  - **Konsep:** API penagihan instan tanpa campur tangan staf admin.
-  - **Tujuan:** Menghasilkan mesin uang berjalan (Autopilot) 24/7. Transaksi terverifikasi dalam hitungan detik.
+- **Aktivasi Produksi Payment Gateway (Midtrans Live & Cloudflare KV)**
+  - **Konsep:** Pengaktifan kredensial produksi Midtrans (`MIDTRANS_SERVER_KEY`, `MIDTRANS_IS_PRODUCTION=true`, `NEXT_PUBLIC_ENABLE_PAYMENTS=true`) serta *binding* Cloudflare `LICENSE_KV` untuk infrastruktur API `/api/checkout` dan `/api/webhooks/payment` yang sudah selesai dibangun.
+  - **Tujuan:** Mengubah mode simulasi/sandbox menjadi transaksi QRIS riil 24/7 secara otomatis.
 
 ### 4.3. Infrastruktur, Keamanan, & Distribusi
 
@@ -149,10 +169,6 @@ Followins adalah alat analitik Instagram berbasis web yang mengutamakan privasi 
   - **Konsep:** URL unik untuk setiap pengguna. Jika URL diakses 3 pengguna baru, pengundang dapat bulan Premium Gratis.
   - **Tujuan:** Skema *Growth Hacking* yang secara drastis menekan biaya CAC (*Customer Acquisition Cost*).
   - **Logika:** Menggunakan *Cloudflare KV* untuk menghitung (*tally*) jumlah klik setiap URL.
-
-- **Proteksi Keamanan Anti "Zip Bomb" (Auto-Abort)**
-  - **Konsep:** Limitator rasio kompresi. Jika file 2MB mekar menjadi 500MB+ di memori, *script* akan menggagalkannya seketika.
-  - **Tujuan:** Mencegah serangan DDoS berbasis RAM (Memory Exhaustion) pada perangkat pengguna klien (*hacker* nakal).
 
 - **True Offline Mode (PWA Lanjutan)**
   - **Konsep:** *Caching* agresif seluruh logika aplikasi menggunakan *Service Workers*.
@@ -177,7 +193,7 @@ Followins adalah alat analitik Instagram berbasis web yang mengutamakan privasi 
 - **Secure Share Link (Berbagi *Dashboard* Tanpa Server)**
   - **Konsep:** Kriptografi berbasis URL yang mengubah data *dashboard* menjadi serangkaian *hash code* rahasia di dalam URL (*Client-Side Encryption*).
   - **Tujuan:** Memfasilitasi *Influencer* yang ingin memberikan akses audit laporannya ke pihak Sponsor secara publik dan elegan tanpa menyerahkan file ZIP mentah.
-  - **Logika Kriptografi:** Data dipadatkan ke Base64 (contoh: ollowins.app/share#data=XYZ...). *Browser* penerima langsung mendekripsi URL tersebut dan merakit UI secara luring.
+  - **Logika Kriptografi:** Data dipadatkan ke Base64 (contoh: `followins.app/share#data=XYZ...`). *Browser* penerima langsung mendekripsi URL tersebut dan merakit UI secara luring.
 
 - **Smart Auto-Reminder (PWA Local Push Notifications)**
   - **Konsep:** Fitur pewaktuan internal (*CRON job* sisi klien) melalui *Service Worker*.

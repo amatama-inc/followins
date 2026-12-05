@@ -57,9 +57,9 @@ export default function HistoryWidget({ onRestore }: HistoryWidgetProps) {
           <div className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center bg-emerald-500/10 border border-emerald-500/20 group-hover:border-emerald-500/40 transition-all [&>svg]:w-4 [&>svg]:h-4 [&>svg]:text-emerald-400" aria-hidden="true">
             <Clock />
           </div>
-          <h3 className="text-base md:text-lg font-bold text-zinc-100 tracking-tight">
+          <h2 className="text-base md:text-lg font-bold text-zinc-100 tracking-tight">
             <span className="text-emerald-400 select-none mr-2 font-mono">~ $</span>{t('historyTitle')}
-          </h3>
+          </h2>
         </div>
         <div className="self-start sm:self-auto">
           <span className="text-xs font-mono bg-emerald-500/10 text-emerald-400 px-2.5 py-1 rounded-lg border border-emerald-500/20 inline-block">

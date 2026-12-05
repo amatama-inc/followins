@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from '@/i18n/LanguageContext';
-import { ShieldAlert, BarChart3, Zap, FileText, Filter, History, Pause, Play } from 'lucide-react';
+import { ShieldAlert, BarChart3, Zap, FileText, Filter, History, Pause, Play, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useInView, useReducedMotion } from 'framer-motion';
 
@@ -94,26 +94,44 @@ export default function Features() {
           <h2 className="text-fluid-h2 font-black text-zinc-900 mb-6 tracking-tight leading-tight">{t('featuresTitle')}</h2>
           <p className="text-fluid-subtitle text-zinc-600 font-light leading-relaxed">{t('featuresDesc')}</p>
         </div>
-        {!prefersReducedMotion && (
+        <div className="flex items-center gap-2 self-start sm:self-end shrink-0">
           <button
             type="button"
-            aria-pressed={userPaused}
-            onClick={() => setUserPaused((prev) => !prev)}
-            className="self-start sm:self-end inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            aria-label={language === 'en' ? 'Scroll features left' : 'Geser fitur ke kiri'}
+            onClick={() => scrollRef.current?.scrollBy({ left: -340, behavior: 'smooth' })}
+            className="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
-            {userPaused ? (
-              <>
-                <Play className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
-                {language === 'en' ? 'Resume Scroll' : 'Lanjutkan Gulir'}
-              </>
-            ) : (
-              <>
-                <Pause className="w-3.5 h-3.5 text-zinc-500" aria-hidden="true" />
-                {language === 'en' ? 'Pause Scroll' : 'Jeda Gulir'}
-              </>
-            )}
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
-        )}
+          <button
+            type="button"
+            aria-label={language === 'en' ? 'Scroll features right' : 'Geser fitur ke kanan'}
+            onClick={() => scrollRef.current?.scrollBy({ left: 340, behavior: 'smooth' })}
+            className="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+          {!prefersReducedMotion && (
+            <button
+              type="button"
+              aria-pressed={userPaused}
+              onClick={() => setUserPaused((prev) => !prev)}
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              {userPaused ? (
+                <>
+                  <Play className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                  {language === 'en' ? 'Resume Scroll' : 'Lanjutkan Gulir'}
+                </>
+              ) : (
+                <>
+                  <Pause className="w-3.5 h-3.5 text-zinc-500" aria-hidden="true" />
+                  {language === 'en' ? 'Pause Scroll' : 'Jeda Gulir'}
+                </>
+              )}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Marquee Container with fade edges */}

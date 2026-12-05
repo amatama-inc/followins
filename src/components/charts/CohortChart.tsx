@@ -47,7 +47,11 @@ export default function CohortChart({ data }: CohortChartProps) {
 
   return (
     <ChartContainer title={t('cohortTitle')} description={t('cohortDesc')}>
-      <div className="h-64 md:h-80 w-full relative z-10 flex items-center justify-center">
+      <div
+        role="img"
+        aria-label={`${t('cohortTitle')}: ${data.length} ${t('cohortPage')}`}
+        className="h-64 md:h-80 w-full relative z-10 flex items-center justify-center"
+      >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={paginatedData} margin={{ top: 20, right: 10, left: -20, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#27272a' : '#e4e2da'} />

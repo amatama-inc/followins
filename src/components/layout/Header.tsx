@@ -1,10 +1,10 @@
 "use client";
 
-import { Globe, ArrowUpCircle, Moon, Sun } from 'lucide-react';
+import { Globe, ArrowUpCircle, Moon, Sun, Menu, X } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import AccountSwitcher from '../shared/AccountSwitcher';
 
 interface HeaderProps {
@@ -20,8 +20,19 @@ export default function Header({ showNav = true, currentUsername = null, onSwitc
   const pathname = usePathname();
   const router = useRouter();
   const [hasAccounts, setHasAccounts] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   const scrollToTop = () => {
+    setMobileMenuOpen(false);
     if (pathname === '/') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
@@ -30,6 +41,7 @@ export default function Header({ showNav = true, currentUsername = null, onSwitc
   };
 
   const scrollToSection = (id: string) => {
+    setMobileMenuOpen(false);
     if (pathname === '/') {
       const el = document.getElementById(id);
       if (el) {
@@ -130,7 +142,69 @@ export default function Header({ showNav = true, currentUsername = null, onSwitc
             onHasAccounts={setHasAccounts}
           />
         )}
+
+        {showNav && (
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileMenuOpen ? (language === 'en' ? 'Close menu' : 'Tutup menu') : (language === 'en' ? 'Open menu' : 'Buka menu')}
+            className="flex md:hidden items-center justify-center w-9 h-9 text-zinc-700 hover:bg-zinc-100 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+          </button>
+        )}
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      {showNav && mobileMenuOpen && (
+        <div
+          id="mobile-nav-drawer"
+          className="md:hidden absolute top-full left-0 right-0 bg-white border-b border-zinc-200 px-4 py-4 z-50 shadow-lg"
+        >
+          <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
+            <button
+              type="button"
+              onClick={() => scrollToSection('how-it-works')}
+              className="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              {t('navHowItWorks')}
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('features')}
+              className="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              {t('navFeatures')}
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('pricing')}
+              className="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              {language === 'en' ? 'Pricing' : 'Harga'}
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('faq')}
+              className="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              {t('navFaq')}
+            </button>
+            <div className="pt-2 mt-2 border-t border-zinc-200">
+              <button
+                type="button"
+                onClick={scrollToTop}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 text-sm font-semibold rounded-xl hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                {t('navUpload')}
+                <ArrowUpCircle size={16} aria-hidden="true" />
+              </button>
+            </div>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
